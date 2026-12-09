@@ -1,6 +1,54 @@
 document.addEventListener('DOMContentLoaded', () => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // Phone/small-tablet layout - same breakpoint as the CSS mobile pass.
+  const mobileMQ = window.matchMedia('(max-width: 900px)');
+
+  /* Mobile browsers fire `resize` every time the address bar slides in or
+     out while scrolling - only the height changes. Anything that measures
+     layout (scroll spacers, random scatter, sticky offsets) re-running on
+     that is what made sections jump around mid-scroll, so layout code
+     listens through this instead: it only fires on a real width change
+     (rotation, desktop window resize). */
+  function onWidthResize(fn) {
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      fn();
+    });
+  }
+
+  /* Touch drag intent for the auto-scrolling strips (client logos, project
+     reel). They used to pause and grab the pointer on ANY touch - so the
+     first frames of every ordinary vertical scroll that started on top of
+     a strip stopped it and scrubbed it a few px: the "glitch while
+     scrolling". Now a touch stays undecided until the finger has moved
+     8px, then becomes a drag only if it's moving sideways; vertical
+     movement is left entirely to the browser (with touch-action: pan-y
+     on the strip). Returns a pointermove filter: true = still undecided
+     or a vertical scroll, ignore this move. */
+  function trackTouchIntent(el, onHorizontalStart) {
+    let start = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    const clear = () => { start = null; };
+    el.addEventListener('pointerup', clear);
+    el.addEventListener('pointercancel', clear);
+    return (e) => {
+      if (!start || e.pointerId !== start.id) return false;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return true;
+      const origin = start;
+      start = null;
+      if (Math.abs(dx) <= Math.abs(dy)) return true;
+      onHorizontalStart({ pointerId: e.pointerId, clientX: origin.x });
+      return false;
+    };
+  }
 
   /* ---------------------------------------------------------------------
      Header height, exposed as --header-h: the fixed site-header has no
@@ -113,19 +161,59 @@ document.addEventListener('DOMContentLoaded', () => {
   const navToggle = document.querySelector('#nav-toggle');
   const mobileNav = document.querySelector('#mobile-nav');
   if (navToggle && mobileNav) {
-    navToggle.addEventListener('click', () => {
-      const isActive = navToggle.classList.toggle('active');
-      mobileNav.classList.toggle('active', isActive);
-      navToggle.setAttribute('aria-expanded', String(isActive));
-      document.body.style.overflow = isActive ? 'hidden' : '';
+    const panel = mobileNav.querySelector('.mobile-nav-panel');
+    const closeBtn = mobileNav.querySelector('.mobile-nav-close');
+    const focusables = () => Array.from(panel.querySelectorAll('a[href], button'));
+
+    const setNav = (open, { restoreFocus = true } = {}) => {
+      mobileNav.classList.toggle('active', open);
+      mobileNav.setAttribute('aria-hidden', String(!open));
+      navToggle.classList.toggle('active', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        // after the panel is visible, or focus() is ignored
+        requestAnimationFrame(() => closeBtn && closeBtn.focus({ preventScroll: true }));
+      } else if (restoreFocus) {
+        navToggle.focus({ preventScroll: true });
+      }
+    };
+
+    navToggle.addEventListener('click', () => setNav(true));
+    mobileNav.querySelectorAll('[data-nav-close]').forEach((el) => {
+      el.addEventListener('click', () => setNav(false));
     });
-    mobileNav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navToggle.classList.remove('active');
-        mobileNav.classList.remove('active');
-        navToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      });
+    // Links close the panel first; same-page anchors (#contact) then
+    // scroll normally, other pages go through the page transition.
+    mobileNav.querySelectorAll('.mobile-nav-panel a').forEach((link) => {
+      link.addEventListener('click', () => setNav(false, { restoreFocus: false }));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!mobileNav.classList.contains('active')) return;
+      if (e.key === 'Escape') {
+        setNav(false);
+        return;
+      }
+      // keep Tab inside the open panel
+      if (e.key === 'Tab') {
+        const items = focusables();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Growing past the mobile breakpoint with the panel open: just close it.
+    mobileMQ.addEventListener('change', (e) => {
+      if (!e.matches && mobileNav.classList.contains('active')) setNav(false, { restoreFocus: false });
     });
   }
 
@@ -184,23 +272,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const aboutText = document.querySelector('.about-text');
   if (aboutText) {
     if (!reduceMotion) {
+      // Mobile keeps the paragraph as real running text (it fades in as one
+      // block - see the CSS mobile pass): per-word inline-blocks can't
+      // hyphenate, which left big holes between words once it's justified
+      // on a narrow screen. They also trip up browser auto-translate.
+      if (!mobileMQ.matches) {
       const nodes = Array.from(aboutText.childNodes);
       aboutText.textContent = '';
       let wordIndex = 0;
+      const splitTextInto = (text, parent) => {
+        text.split(/(\s+)/).forEach((part) => {
+          if (part === '') return;
+          if (/^\s+$/.test(part)) {
+            parent.appendChild(document.createTextNode(part));
+          } else {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.style.setProperty('--i', wordIndex++);
+            span.textContent = part;
+            parent.appendChild(span);
+          }
+        });
+      };
       nodes.forEach((node) => {
         if (node.nodeType === Node.TEXT_NODE) {
-          node.textContent.split(/(\s+)/).forEach((part) => {
-            if (part === '') return;
-            if (/^\s+$/.test(part)) {
-              aboutText.appendChild(document.createTextNode(part));
-            } else {
-              const span = document.createElement('span');
-              span.className = 'word';
-              span.style.setProperty('--i', wordIndex++);
-              span.textContent = part;
-              aboutText.appendChild(span);
-            }
-          });
+          splitTextInto(node.textContent, aboutText);
+        } else if (node.classList && node.classList.contains('about-lead')) {
+          // The opening words keep their own wrapper (it becomes its own
+          // line on mobile) but still build in word by word.
+          const lead = node.cloneNode(false);
+          splitTextInto(node.textContent, lead);
+          aboutText.appendChild(lead);
         } else {
           const span = document.createElement('span');
           span.className = 'word';
@@ -210,17 +312,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
+      }
+
       /* Toggles rather than firing once and unobserving: scrolling the
          section out of view (in either direction) un-builds the words
          again, so scrolling back down replays the stagger from scratch -
          same repeat-on-every-crossing convention as .cycle-reveal. */
+      // Mobile: build in once and stay built - the paragraph is long
+      // enough on a phone that un-building it as it scrolls off would
+      // blank text the reader is still in the middle of.
       const aboutObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
+            if (mobileMQ.matches) {
+              if (entry.isIntersecting) aboutText.classList.add('visible');
+              return;
+            }
             aboutText.classList.toggle('visible', entry.isIntersecting);
           });
         },
-        { threshold: 0.2 }
+        { threshold: mobileMQ.matches ? 0.05 : 0.2 }
       );
       aboutObserver.observe(aboutText);
     } else {
@@ -296,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (anim && !isDragging) anim.playbackRate = 1;
     });
 
-    clientsSection.addEventListener('pointerdown', (e) => {
+    const startDrag = (e) => {
       const anim = getAnim();
       if (!anim) return;
       const timing = anim.effect.getTiming();
@@ -310,9 +421,15 @@ document.addEventListener('DOMContentLoaded', () => {
       virtualTime = anim.currentTime || 0;
       anim.pause();
       clientsSection.setPointerCapture(e.pointerId);
+    };
+    const pendingTouch = trackTouchIntent(clientsSection, startDrag);
+
+    clientsSection.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') startDrag(e);
     });
 
     clientsSection.addEventListener('pointermove', (e) => {
+      if (pendingTouch(e)) return;
       if (!isDragging || !pxPerMs) return;
       const anim = getAnim();
       if (!anim) return;
@@ -544,7 +661,29 @@ document.addEventListener('DOMContentLoaded', () => {
     let appearStartScrollY = [];
     let shrinkSpan = 0; // == the grow span, so a row's shrink finishes exactly as the next reaches full width
 
+    // Mobile: no scrubbed stack at all - rows are a plain static list
+    // (CSS mobile pass). Clear every inline style this effect writes so
+    // nothing from a previous desktop-width layout lingers.
+    const resetForMobile = () => {
+      workScroller.style.height = '';
+      workSticky.style.top = '';
+      if (workListHead) workListHead.style.top = '';
+      rows.forEach(({ row, img, video }) => {
+        row.style.display = '';
+        img.style.width = '';
+        img.style.transform = '';
+        if (video) {
+          video.pause();
+          video.classList.remove('visible');
+        }
+      });
+    };
+
     const measure = () => {
+      if (mobileMQ.matches) {
+        resetForMobile();
+        return;
+      }
       const navHeight = header ? header.offsetHeight : 0;
       if (workListHead) workListHead.style.top = `${navHeight}px`;
       const labelHeight = workListHead ? workListHead.offsetHeight : 0;
@@ -579,10 +718,14 @@ document.addEventListener('DOMContentLoaded', () => {
       workScroller.style.height = `${lastEnd + END_BUFFER}px`;
     };
     measure();
-    window.addEventListener('resize', measure);
+    onWidthResize(measure);
 
     let ticking = false;
     const apply = () => {
+      if (mobileMQ.matches) {
+        ticking = false;
+        return;
+      }
       const scrollY = window.scrollY - stickyLockScrollY;
 
       const isDesktop = window.innerWidth > 900;
@@ -648,6 +791,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ticking = false;
     };
     apply();
+    mobileMQ.addEventListener('change', () => {
+      measure();
+      apply();
+    });
     window.addEventListener(
       'scroll',
       () => {
@@ -666,9 +813,20 @@ document.addEventListener('DOMContentLoaded', () => {
      --------------------------------------------------------------------- */
   const skillCols = document.querySelectorAll('.skill-col');
   if (skillCols.length) {
+    // Mobile: reveal once and stay. Replaying on every crossing made the
+    // columns blink in and out as the address bar nudged the viewport edge.
     const skillObserver = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => entry.target.classList.toggle('visible', entry.isIntersecting));
+        entries.forEach((entry) => {
+          if (mobileMQ.matches) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              skillObserver.unobserve(entry.target);
+            }
+            return;
+          }
+          entry.target.classList.toggle('visible', entry.isIntersecting);
+        });
       },
       { threshold: 0, rootMargin: '-8% 0px -8% 0px' }
     );
@@ -741,7 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       { passive: true }
     );
-    window.addEventListener('resize', () => {
+    onWidthResize(() => {
       if (exited) undoExit();
       applyExitCheck();
     });
@@ -757,9 +915,21 @@ document.addEventListener('DOMContentLoaded', () => {
      --------------------------------------------------------------------- */
   const cycleEls = document.querySelectorAll('.cycle-reveal');
   if (cycleEls.length) {
+    // Mobile: reveal once and stay - replaying the fade + 28px jump on
+    // every crossing read as a glitch while scrolling, and the address
+    // bar nudging the viewport edge could retrigger it mid-read.
     const cycleObserver = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => entry.target.classList.toggle('visible', entry.isIntersecting));
+        entries.forEach((entry) => {
+          if (mobileMQ.matches) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              cycleObserver.unobserve(entry.target);
+            }
+            return;
+          }
+          entry.target.classList.toggle('visible', entry.isIntersecting);
+        });
       },
       { threshold: 0, rootMargin: '-8% 0px -8% 0px' }
     );
@@ -777,8 +947,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (parallaxMediaEls.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const PARALLAX_RANGE = 60;
     let parallaxTicking = false;
+    // Cached, and only refreshed on a width change: reading innerHeight
+    // live made every image jump the moment the mobile address bar slid
+    // in or out mid-scroll.
+    let vh = window.innerHeight;
+    onWidthResize(() => {
+      vh = window.innerHeight;
+      applyParallax();
+    });
     const applyParallax = () => {
-      const vh = window.innerHeight;
       parallaxMediaEls.forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.bottom < -200 || rect.top > vh + 200) return; // skip far-offscreen elements
@@ -809,7 +986,6 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       { passive: true }
     );
-    window.addEventListener('resize', applyParallax);
   }
 
   /* ---------------------------------------------------------------------
@@ -829,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let reelDurationMs = 90000;
     let reelPxPerMs = 0;
 
-    reelSection.addEventListener('pointerdown', (e) => {
+    const startReelDrag = (e) => {
       const anim = getReelAnim();
       if (!anim) return;
       const timing = anim.effect.getTiming();
@@ -842,9 +1018,15 @@ document.addEventListener('DOMContentLoaded', () => {
       reelVirtualTime = anim.currentTime || 0;
       anim.pause();
       reelSection.setPointerCapture(e.pointerId);
+    };
+    const pendingReelTouch = trackTouchIntent(reelSection, startReelDrag);
+
+    reelSection.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') startReelDrag(e);
     });
 
     reelSection.addEventListener('pointermove', (e) => {
+      if (pendingReelTouch(e)) return;
       if (!reelDragging || !reelPxPerMs) return;
       const anim = getReelAnim();
       if (!anim) return;
@@ -886,9 +1068,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // works-row-year in works.html) rather than invented dates.
     const MORE_PROJECTS = [
       { name: 'Asics', year: '2025', image: 'img/home/work/WORKS_SECTION_1_SQUARE.webp', href: 'work-asics.html' },
-      { name: 'Ítaca', year: '2026', image: 'img/home/work/WORKS_SECTION_2.webp', href: 'work-itaca.html' },
+      { name: 'Ítaca', year: '2026', image: 'img/home/work/WORKS_SECTION_2_SQUARE.webp', href: 'work-itaca.html' },
       { name: 'Fourier', year: '2025', image: 'img/home/work/WORKS_SECTION_3_SQUARE.webp', href: 'work-fourier.html' },
-      { name: 'Doble', year: '2026', image: 'img/home/work/WORKS_SECTION_4.webp', href: 'work-doble.html' },
+      { name: 'Doble', year: '2026', image: 'img/home/work/WORKS_SECTION_4_SQUARE.webp', href: 'work-doble.html' },
       { name: 'Brudy', year: '2024', image: 'img/home/work/WORKS_SECTION_5_SQUARE.webp', href: 'work-brudy.html' },
       { name: 'Humpier', year: '2024', image: 'img/home/work/WORKS_SECTION_6_SQUARE.webp', href: 'work-humpier.html' },
     ];
@@ -953,6 +1135,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let moreDragging = false;
     let moreDragStartX = 0;
+    let moreDragStartY = 0;
     let moreVirtualTime = 0;
     let moreDurationMs = 70000;
     let morePxPerMs = 0;
@@ -994,13 +1177,23 @@ document.addEventListener('DOMContentLoaded', () => {
       morePointerId = e.pointerId;
       morePendingAnim = anim;
       moreDragStartX = e.clientX;
+      moreDragStartY = e.clientY;
       moreLastX = e.clientX;
       moreLastT = performance.now();
     });
     moreViewport.addEventListener('pointermove', (e) => {
       if (morePointerId === null || e.pointerId !== morePointerId) return;
       if (!moreDragging) {
-        if (Math.abs(e.clientX - moreDragStartX) < MORE_DRAG_THRESHOLD) return;
+        const moveX = Math.abs(e.clientX - moreDragStartX);
+        const moveY = Math.abs(e.clientY - moreDragStartY);
+        if (moveX < MORE_DRAG_THRESHOLD && moveY < MORE_DRAG_THRESHOLD) return;
+        // Touch moving mostly vertically is a page scroll, not a drag -
+        // let it go (this used to skew + pause the strip mid-scroll).
+        if (e.pointerType !== 'mouse' && moveY >= moveX) {
+          morePointerId = null;
+          return;
+        }
+        if (moveX < MORE_DRAG_THRESHOLD) return;
         // Threshold cleared - engage dragging now, same moment a real drag
         // starts, not on every plain press.
         const anim = morePendingAnim;
@@ -1134,7 +1327,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
     measureWorksHeroRow();
-    window.addEventListener('resize', measureWorksHeroRow);
+    onWidthResize(measureWorksHeroRow);
 
     scrollWorksHeroRowToStuck = () => {
       if (window.scrollY > lockScrollY) {
@@ -1172,7 +1365,9 @@ document.addEventListener('DOMContentLoaded', () => {
   archiveBoxes.forEach((box) => {
     const video = box.querySelector('.archive-box-video');
     const src = video && video.dataset.video;
-    if (!video || !src) return;
+    // Touch devices fire mouseenter on tap, which would start a video
+    // (and download it) right as the user is navigating away.
+    if (!video || !src || !finePointer) return;
     box.addEventListener('mouseenter', () => {
       if (!video.querySelector('source')) {
         const source = document.createElement('source');
@@ -1199,18 +1394,48 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterableItems = document.querySelectorAll('[data-tags]');
   const worksBoxesGrid = document.querySelector('.works-boxes-grid');
   if (filterChips.length && filterableItems.length) {
-    filterChips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        filterChips.forEach((c) => c.classList.toggle('active', c === chip));
-        const filter = chip.dataset.filter;
-        filterableItems.forEach((item) => {
-          const tags = item.dataset.tags.split(',');
-          item.classList.toggle('filtered-out', filter !== 'all' && !tags.includes(filter));
-        });
-        if (worksBoxesGrid) worksBoxesGrid.classList.toggle('is-filtering', filter !== 'all');
-        scrollWorksHeroRowToStuck();
+    // Mobile: a native <select> with one option per chip (same labels,
+    // same order, plus a count), so the chip list in works.html stays the
+    // single source of truth.
+    const filterNative = document.querySelector('.works-filter-native');
+    const filterCurrent = document.querySelector('.works-filter-current');
+
+    const applyFilter = (filter) => {
+      filterChips.forEach((c) => c.classList.toggle('active', c.dataset.filter === filter));
+      if (filterNative && filterNative.value !== filter) filterNative.value = filter;
+      const activeChip = Array.from(filterChips).find((c) => c.dataset.filter === filter);
+      if (filterCurrent && activeChip) filterCurrent.textContent = activeChip.textContent;
+      filterableItems.forEach((item) => {
+        const tags = item.dataset.tags.split(',');
+        item.classList.toggle('filtered-out', filter !== 'all' && !tags.includes(filter));
       });
+      if (worksBoxesGrid) worksBoxesGrid.classList.toggle('is-filtering', filter !== 'all');
+      scrollWorksHeroRowToStuck();
+    };
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener('click', () => applyFilter(chip.dataset.filter));
     });
+
+    if (filterNative) {
+      // Count only the boxes actually on show (not temporarily hidden ones).
+      const liveBoxes = Array.from(document.querySelectorAll('.archive-box[data-tags]')).filter(
+        (box) => !box.closest('.is-hidden-temp')
+      );
+      filterChips.forEach((chip) => {
+        const filter = chip.dataset.filter;
+        const count = filter === 'all'
+          ? liveBoxes.length
+          : liveBoxes.filter((box) => box.dataset.tags.split(',').includes(filter)).length;
+        const option = document.createElement('option');
+        option.value = filter;
+        option.textContent = `${chip.textContent} (${count})`;
+        filterNative.appendChild(option);
+      });
+      const activeChip = document.querySelector('.filter-chip.active');
+      if (activeChip) filterNative.value = activeChip.dataset.filter;
+      filterNative.addEventListener('change', () => applyFilter(filterNative.value));
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -1750,7 +1975,9 @@ document.addEventListener('DOMContentLoaded', () => {
     item.addEventListener('pointercancel', release);
   });
 
-  window.addEventListener('resize', () => {
+  // Width changes only: a height-only resize (mobile address bar) used to
+  // re-throw every folder to a new random spot mid-scroll.
+  onWidthResize(() => {
     document.querySelectorAll('.skill-field').forEach(scatterItems);
   });
 });

@@ -49,7 +49,12 @@
 
 /* ---- Reset ---- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* overflow-x: clip (not hidden) on BOTH html and body: iOS Safari ignores
+   body-only overflow-x:hidden and widens the whole layout viewport to fit
+   anything that pokes out sideways, which is what made the mobile page
+   shift and the fixed header grow wider than the screen. clip also doesn't
+   create a scroll container, so position:sticky keeps working. */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
@@ -61,6 +66,7 @@ body {
   font-weight: 400;
   line-height: 1.5;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 img { display: block; max-width: 100%; }
@@ -206,52 +212,47 @@ h1, h2, h3, p { margin: 0; }
 .header-cta:active { transform: scale(0.96); }
 .header-cta:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 
-.nav-toggle {
+/* ---- Mobile menu: directional nod to somosgravita.com - a small boxed
+   two-line trigger in the header, opening an inset floating panel (not a
+   full-bleed takeover) with oversized links. Inverted to white-on-dark so
+   it reads as this site's own two-colour system, and the close button
+   lands exactly where the trigger was. ---- */
+.nav-toggle,
+.mobile-nav-close {
+  --box: 44px;
   display: none;
-  width: 32px;
-  height: 22px;
   position: relative;
-  background: none;
-  border: none;
-  cursor: pointer;
+  flex-shrink: 0;
+  width: var(--box);
+  height: var(--box);
   padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--white-08);
+  box-shadow: inset 0 0 0 1px var(--white-15);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s var(--ease-out), opacity 0.2s ease;
 }
-.nav-toggle span {
+.nav-toggle span,
+.mobile-nav-close span {
   position: absolute;
-  left: 0;
-  width: 100%;
-  height: 2px;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin-left: -9px;
   background: var(--white);
-  transition: transform 0.35s var(--ease-in-out), opacity 0.2s ease, top 0.35s var(--ease-in-out);
+  border-radius: 1px;
 }
-.nav-toggle span:nth-child(1) { top: 2px; }
-.nav-toggle span:nth-child(2) { top: 18px; }
-.nav-toggle.active span:nth-child(1) { top: 10px; transform: rotate(45deg); }
-.nav-toggle.active span:nth-child(2) { top: 10px; transform: rotate(-45deg); }
+.nav-toggle span:nth-child(1) { transform: translateY(-3.5px); }
+.nav-toggle span:nth-child(2) { transform: translateY(3.5px); }
+.nav-toggle:hover { opacity: 0.8; }
+.nav-toggle:active,
+.mobile-nav-close:active { transform: scale(0.92); }
+.nav-toggle:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 
-.mobile-nav {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background: var(--black);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 28px;
-  padding: 0 var(--gutter);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-12px);
-  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out), visibility 0.4s;
-}
-.mobile-nav.active { opacity: 1; visibility: visible; transform: translateY(0); }
-.mobile-nav a {
-  font-size: 40px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-}
-.mobile-nav .header-cta { align-self: flex-start; margin-top: 12px; }
+.mobile-nav { display: none; }
 
 /* ==========================================================================
    Custom cursor (ported from v1)
@@ -382,9 +383,13 @@ h1, h2, h3, p { margin: 0; }
 /* ==========================================================================
    Hero
    ========================================================================== */
+/* svh (small viewport), not dvh: dvh re-resolves every time a mobile
+   browser's address bar slides in/out mid-scroll, resizing the hero and
+   shoving everything below it up/down. svh stays put. */
 .hero {
   position: relative;
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -1297,12 +1302,18 @@ h1, h2, h3, p { margin: 0; }
   color: inherit;
   transition: flex-grow 0.5s var(--ease-out);
 }
-.works-boxes-row:has(.archive-box:hover) .archive-box { flex-grow: 0.98; }
-.works-boxes-row:has(.archive-box:hover) .archive-box:hover { flex-grow: 1.05; }
+@media (hover: hover) and (pointer: fine) {
+  .works-boxes-row:has(.archive-box:hover) .archive-box { flex-grow: 0.98; }
+  .works-boxes-row:has(.archive-box:hover) .archive-box:hover { flex-grow: 1.05; }
+}
 /* Scoped to the whole grid (not just the hovered row) so every other
    project, in every row, desaturates while one is being previewed. */
-.works-boxes-grid:has(.archive-box:hover) .archive-box-media { filter: grayscale(1) brightness(0.82); }
-.works-boxes-grid:has(.archive-box:hover) .archive-box:hover .archive-box-media { filter: grayscale(0) brightness(1); }
+/* Real-hover devices only: on touch, a tap leaves :hover stuck on the
+   tapped box, which used to freeze the whole grid in black-and-white. */
+@media (hover: hover) and (pointer: fine) {
+  .works-boxes-grid:has(.archive-box:hover) .archive-box-media { filter: grayscale(1) brightness(0.82); }
+  .works-boxes-grid:has(.archive-box:hover) .archive-box:hover .archive-box-media { filter: grayscale(0) brightness(1); }
+}
 .archive-box-media { position: relative; overflow: hidden; background: var(--white-08); transition: filter 0.5s var(--ease-out); }
 .archive-box.shape-square .archive-box-media { aspect-ratio: 1 / 1; }
 .archive-box.shape-rect .archive-box-media { aspect-ratio: 16 / 9; }
@@ -1702,6 +1713,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 900px) {
   .header-nav { display: none; }
   .nav-toggle { display: block; }
+  .mobile-nav { display: block; }
   .header-actions .header-cta { display: none; }
 
   .work-list-head span:nth-child(2) { display: none; }
@@ -1712,17 +1724,13 @@ h1, h2, h3, p { margin: 0; }
 
   .skills-grid { grid-template-columns: 1fr; }
 
-  .about-meta { flex-direction: column; justify-content: flex-start; gap: 20px; }
-  .about-meta-stack { flex-direction: column; row-gap: 20px; }
-  .about-meta-col { flex: none; }
-
   .service-panel-content { padding-left: 0; padding-right: 0; }
   .service-panel-image { display: none; }
   .service-row-head { gap: 18px; }
 
   .footer-top { flex-direction: column; }
   .footer-columns { gap: 56px; }
-  .footer-desc { text-align: justify; text-align-last: left; }
+  .footer-desc { text-align: left; text-wrap: pretty; }
   .footer-columns .footer-col:last-child { margin-left: 28px; }
 
   .works-hero-row { flex-direction: column; align-items: flex-start; gap: 20px; }
@@ -1755,7 +1763,7 @@ h1, h2, h3, p { margin: 0; }
 .about-reel {
   position: relative;
   height: 100vh;
-  height: 100dvh;
+  height: 100svh;
   overflow: hidden;
   background: var(--black);
 }
@@ -2030,20 +2038,26 @@ img.tool-glyph-flat { filter: none; }
      dead center, icons circling above/below/at the sides) - just with
      tighter, narrower-safe coordinates than the desktop scatter, so
      nothing runs past the viewport edge. */
-  .tools-field { height: clamp(400px, 128vw, 520px); }
-  .tools-logo { width: 130px; }
-  .tools-icons .tool-icon:nth-child(1) { top: 2% !important; left: 8% !important; }
-  .tools-icons .tool-icon:nth-child(2) { top: 2% !important; left: 34% !important; }
-  .tools-icons .tool-icon:nth-child(3) { top: 2% !important; left: 62% !important; }
-  .tools-icons .tool-icon:nth-child(4) { top: 24% !important; left: 0% !important; }
-  .tools-icons .tool-icon:nth-child(5) { top: 24% !important; left: 40% !important; }
-  .tools-icons .tool-icon:nth-child(6) { top: 24% !important; left: 76% !important; }
-  .tools-icons .tool-icon:nth-child(7) { top: 68% !important; left: 4% !important; }
-  .tools-icons .tool-icon:nth-child(8) { top: 68% !important; left: 40% !important; }
-  .tools-icons .tool-icon:nth-child(9) { top: 68% !important; left: 76% !important; }
-  .tools-icons .tool-icon:nth-child(10) { top: 88% !important; left: 10% !important; }
-  .tools-icons .tool-icon:nth-child(11) { top: 88% !important; left: 40% !important; }
-  .tools-icons .tool-icon:nth-child(12) { top: 88% !important; left: 70% !important; }
+  /* Four rows of three around the centred logo (two rows above, two
+     below). Every icon is a fixed-width box centred on its column line
+     via a negative half-width margin - not left-edge-anchored like
+     before, which is what dragged the whole ring to the left. Margin, not
+     transform, because the desktop repel script owns .tool-icon's
+     transform on narrow fine-pointer windows. Columns sit at 18/50/82%,
+     mirror images of each other around the logo's own centre line. */
+  .tools-field { height: 500px; max-width: 440px; margin: 0 auto; }
+  .tools-logo { width: 120px; }
+  .tools-icons .tool-icon { width: 96px; margin-left: -48px; }
+  .tool-icon-inner { width: 64px; height: 64px; border-radius: 16px; }
+  img.tool-glyph { width: 28px; height: 28px; }
+  .tool-name { font-size: 10px; white-space: nowrap; }
+  .tools-icons .tool-icon:nth-child(3n + 1) { left: 18% !important; }
+  .tools-icons .tool-icon:nth-child(3n + 2) { left: 50% !important; }
+  .tools-icons .tool-icon:nth-child(3n + 3) { left: 82% !important; }
+  .tools-icons .tool-icon:nth-child(-n + 3) { top: 0 !important; }
+  .tools-icons .tool-icon:nth-child(n + 4):nth-child(-n + 6) { top: 104px !important; }
+  .tools-icons .tool-icon:nth-child(n + 7):nth-child(-n + 9) { top: 306px !important; }
+  .tools-icons .tool-icon:nth-child(n + 10) { top: 410px !important; }
 
   .about-services-heading { position: static; }
   .about-service-row { position: static; }
@@ -2097,7 +2111,7 @@ img.tool-glyph-flat { filter: none; }
 .project-hero-media img {
   width: 100%;
   height: 72vh;
-  height: 72dvh;
+  height: 72svh;
   min-height: 400px;
   max-height: 780px;
   object-fit: cover;
@@ -2206,7 +2220,9 @@ img.tool-glyph-flat { filter: none; }
   .parallax-media { transform: none; }
 }
 
-.project-reel { background: var(--black); padding: clamp(28px, 4vw, 56px) 0; overflow: hidden; cursor: none; }
+/* touch-action: pan-y - vertical swipes stay a normal page scroll,
+   horizontal swipes go to the drag-to-scrub handler (scripts.js). */
+.project-reel { background: var(--black); padding: clamp(28px, 4vw, 56px) 0; overflow: hidden; cursor: none; touch-action: pan-y; }
 .reel-viewport { overflow: hidden; width: 100%; }
 .reel-track {
   display: flex;
@@ -2358,7 +2374,7 @@ img.tool-glyph-flat { filter: none; }
   letter-spacing: -0.02em;
   line-height: 1;
 }
-.more-viewport { overflow: hidden; cursor: none; will-change: transform; }
+.more-viewport { overflow: hidden; cursor: none; will-change: transform; touch-action: pan-y; }
 /* Continuous marquee, same mechanism as the media reel above: content
    duplicated in the DOM so translateX(-50%) loops seamlessly, auto-
    scrolling on its own, with click-drag scrubbing it directly (see
@@ -2419,4 +2435,412 @@ img.tool-glyph-flat { filter: none; }
 @media (max-width: 768px) {
   .project-meta-name, .project-meta-overview, .project-meta-services, .project-meta-year { grid-column: 1 / -1; }
   .project-body { gap: clamp(64px, 10vw, 96px); }
+}
+
+/* ==========================================================================
+   Mobile pass (<= 900px)
+   Everything below only applies on phones/small tablets - desktop is
+   untouched. Sections are in page order.
+   ========================================================================== */
+
+/* Desktop-only pieces of the filter UI */
+.works-filter-select { display: none; }
+
+@media (max-width: 900px) {
+  /* One margin everywhere: content lines up with the header logo at the
+     gutter, instead of the old 90%-wide container adding a second inset
+     on top of it (which pushed everything 40px in on a phone). */
+  :root { --container: 100%; }
+
+  /* ---- Header + menu panel ---- */
+  .site-header { padding-top: 8px; padding-bottom: 8px; }
+  .header-logo { width: 84px; }
+
+  .mobile-nav {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 0.3s;
+  }
+  .mobile-nav.active {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s linear 0s;
+  }
+  .mobile-nav-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .mobile-nav.active .mobile-nav-backdrop { opacity: 1; }
+
+  /* Inset 8px from the screen edges; its own padding then puts the logo
+     and the close button exactly where the header's logo and trigger sit. */
+  .mobile-nav-panel {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    padding: 0 calc(var(--gutter) - 8px) 22px;
+    border-radius: 18px;
+    background: var(--white);
+    color: var(--black);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+    transform-origin: top right;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transition: opacity 0.22s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+  .mobile-nav.active .mobile-nav-panel {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.3s var(--ease-out), transform 0.5s var(--ease-bounce);
+  }
+  .mobile-nav-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+  .mobile-nav-logo { width: 84px; color: var(--black); }
+  .mobile-nav-logo:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
+
+  .mobile-nav-close {
+    display: block;
+    background: var(--black-08);
+    box-shadow: inset 0 0 0 1px var(--black-15);
+  }
+  .mobile-nav-close span { background: var(--black); }
+  .mobile-nav-close span:nth-child(1) { transform: rotate(45deg); }
+  .mobile-nav-close span:nth-child(2) { transform: rotate(-45deg); }
+  .mobile-nav-close:hover { opacity: 0.75; }
+  .mobile-nav-close:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px 0 44px;
+  }
+  .mobile-nav-links a {
+    font-size: clamp(40px, 12.5vw, 60px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-transform: lowercase;
+    color: var(--black);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  }
+  .mobile-nav.active .mobile-nav-links a {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.45s var(--ease-out), transform 0.55s var(--ease-out);
+    transition-delay: calc(0.08s + var(--i, 0) * 0.05s);
+  }
+  /* Current page wears the same "(label)" brackets the section titles
+     already use - (works), (selected work) - instead of a new marker. */
+  .mobile-nav-links a[aria-current="page"]::before { content: '('; }
+  .mobile-nav-links a[aria-current="page"]::after { content: ')'; }
+  .mobile-nav-links a:hover { opacity: 0.6; }
+  .mobile-nav-links a:active { transform: translateX(4px); }
+  .mobile-nav-links a:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; border-radius: 4px; }
+
+  .mobile-nav-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--black-15);
+  }
+  .mobile-nav-cta {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    background: var(--black);
+    padding: 12px 20px;
+    border-radius: 100px;
+    transition: transform 0.2s var(--ease-out), opacity 0.2s ease;
+  }
+  .mobile-nav-cta:hover { opacity: 0.85; }
+  .mobile-nav-cta:active { transform: scale(0.96); }
+  .mobile-nav-cta:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
+  .mobile-nav-socials { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .mobile-nav-socials a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black-70);
+    padding: 2px 0;
+    transition: color 0.2s ease;
+  }
+  .mobile-nav-socials a:hover,
+  .mobile-nav-socials a:active { color: var(--black); }
+  .mobile-nav-socials a:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+
+  /* ---- Home: hero subtitle, three lines instead of six ---- */
+  .hero-subtitle {
+    width: calc(100% - 2 * var(--gutter));
+    max-width: 560px;
+    padding: 0;
+    bottom: 28px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  /* ---- Home: about. No pin (the old sticky "scroll stopper") and no
+     next-section overlap - it's plain flowing content now. ---- */
+  .about {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    padding: 40px 0 8px;
+  }
+  .about-content { height: auto; justify-content: flex-start; gap: 36px; }
+  .about-container { padding: 0 var(--gutter); }
+
+  /* Two rows, two columns: name | based, track record | focus. Labels and
+     values line up across each row; the right column hugs the right edge. */
+  .about-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+    row-gap: 22px;
+  }
+  .about-meta-stack { display: contents; }
+  .about-meta-name { grid-column: 1; grid-row: 1; }
+  .about-meta-based { grid-column: 2; grid-row: 1; text-align: right; }
+  .about-meta-track { grid-column: 1; grid-row: 2; }
+  .about-meta-focus { grid-column: 2; grid-row: 2; text-align: right; }
+  .about-meta-label,
+  .about-meta-value,
+  .about-meta-sub { font-size: 13px; }
+  .about-meta-label { margin-bottom: 2px; }
+
+  /* Justified block; the opening "My work lives" sits alone on the first
+     line, flush right, so both edges of the paragraph run true. Slightly
+     smaller than before so each justified line carries more words and
+     the word gaps stay tight. */
+  .about-text {
+    font-size: clamp(22px, 5.9vw, 36px);
+    line-height: 1.06;
+    text-align: justify;
+    text-align-last: left;
+  }
+  .about-text { hyphens: auto; -webkit-hyphens: auto; }
+  .about-lead { display: block; text-align: right; text-align-last: right; hyphens: none; }
+  /* Fades in as one block on mobile (no per-word split, see scripts.js) */
+  .about-text:not(.visible) { opacity: 0; transform: translateY(16px); }
+  .about-text {
+    transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  }
+
+  /* ---- Home: selected work. No scroll-scrubbed stack - projects simply
+     follow one another: image, then client + year on the left, tags on
+     the right (left-aligned so wrapped lines start flush). ---- */
+  .projects { padding-top: 72px; }
+  .projects .section-title { margin-bottom: 28px; }
+  .work-list-head { display: none; }
+  .work-scroller { height: auto !important; }
+  .work-sticky { position: static; top: auto !important; }
+  .work-list {
+    width: auto;
+    margin-left: 0;
+    border-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+  .work-row { display: flex !important; }
+  .work-row-media {
+    order: -1;
+    width: 100%;
+    margin-left: 0;
+    background: var(--white-08);
+  }
+  .work-row-media img {
+    width: 100% !important;
+    transform: none !important;
+    aspect-ratio: 16 / 9;
+    will-change: auto;
+  }
+  .work-row-head {
+    width: auto;
+    margin-left: 0;
+    padding: 14px 0 0;
+    border-bottom: 0;
+    background: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-areas: "client tags" "year tags";
+    grid-template-rows: auto 1fr; /* a tall tag column can't push the year down */
+    column-gap: 16px;
+    row-gap: 2px;
+    align-items: start;
+  }
+  .work-row-client {
+    grid-area: client;
+    white-space: normal;
+    overflow: visible;
+    font-size: 17px;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+  }
+  .work-row-year { grid-area: year; width: auto; text-align: left; font-size: 13px; }
+  .work-row-tags {
+    grid-area: tags;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end; /* every wrapped row hugs the right edge */
+    gap: 5px;
+  }
+  .work-row-tags .tag { font-size: 9px; padding: 3px 8px; letter-spacing: 0.04em; }
+  .contact-note { margin-top: 56px; font-size: 24px; }
+
+  /* ---- Home: client logos. Tighter rhythm - at desktop size only ~2
+     logos fit across a phone with a 96px gap, so it read as a few huge
+     marks drifting by instead of a strip. Heights rescaled by the same
+     ratio so the per-logo boosts still balance each other. ---- */
+  .client-logos { padding: 48px 0; }
+  .client-logos .marquee-track { gap: 44px; }
+  .client-logo-slot { height: 22px; }
+  .client-logo-slot.logo-boost { height: 34px; }
+  .client-logo-slot.logo-boost-xl { height: 42px; }
+  .client-logo-slot.logo-shrink { height: 16px; }
+  .client-logos .marquee-viewport {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* ---- Home: skills. Opacity-only entrance (the old +-60px slide pushed
+     the right column off-screen and widened the page) ---- */
+  .skill-col.left,
+  .skill-col.right { transform: none; }
+
+  /* ---- Works page: dropdown filter instead of eight chips ---- */
+  .works-hero { padding-top: 84px; }
+  .works-hero-row {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .works-filter-chips { display: none; }
+  /* One line of text, no box: "Filter by  ALL (6) v". The native select
+     is invisible-styled so the phone's own picker does the choosing. */
+  .works-filter-select {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    cursor: pointer;
+  }
+  .works-filter-label { font-size: 13px; color: var(--white-45); }
+  /* What shows is a plain label + chevron; the real <select> sits on top
+     of it, invisible, so a tap opens the native picker. 16px on the select
+     stops iOS zooming the page when it gets focus. */
+  .works-filter-field {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s ease;
+  }
+  .works-filter-current {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--white);
+  }
+  .works-filter-chevron {
+    width: 6px;
+    height: 6px;
+    margin-top: -4px;
+    border-right: 1.5px solid var(--white);
+    border-bottom: 1.5px solid var(--white);
+    transform: rotate(45deg);
+  }
+  .works-filter-native {
+    position: absolute;
+    inset: -8px -12px;
+    width: calc(100% + 24px);
+    opacity: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .works-filter-field:hover { opacity: 0.75; }
+  .works-filter-field:active { opacity: 0.6; }
+  .works-filter-field:has(.works-filter-native:focus-visible) {
+    outline: 2px solid var(--white);
+    outline-offset: 6px;
+    border-radius: 4px;
+  }
+
+  /* ---- Works page: one column, every project 1:1, one even rhythm
+     (the old layout left a much bigger gap between projects 3 and 4,
+     where two desktop rows met). Tags drop their pills for a quiet
+     comma-separated line. ---- */
+  .works-boxes { padding-top: 8px; }
+  .works-boxes-grid,
+  .works-boxes-row { gap: 40px; }
+  .archive-box.shape-square .archive-box-media,
+  .archive-box.shape-rect .archive-box-media { aspect-ratio: 1 / 1; }
+  .archive-box-media::after { display: none; }
+  .archive-box-video { display: none; }
+  .archive-box-content {
+    padding: 12px 0 0;
+    align-items: baseline;
+    gap: 20px;
+  }
+  .archive-box-name { font-size: 15px; letter-spacing: 0; flex-shrink: 0; }
+  .archive-box-tags { gap: 0 5px; justify-content: flex-end; text-align: right; }
+  .archive-box-tags .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: var(--white-45);
+    overflow: visible;
+  }
+  .archive-box-tags .tag::before { display: none; }
+  .archive-box-tags .tag:not(:last-child)::after { content: ','; }
+}
+
+/* Project pages, phones: the hero shows the project's 1:1 thumbnail (a
+   <picture> source in each work-*.html), at its own square shape rather
+   than cropped into the desktop hero's 72%-of-screen-height box. */
+@media (max-width: 900px) {
+  .project-hero-media--square img {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 1 / 1;
+  }
+  /* No parallax zoom on the thumbnail: the overscan scale would crop the
+     square and push it past the page margins. */
+  .project-hero-media--square .parallax-media { transform: none; }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .mobile-nav-panel,
+  .mobile-nav-links a,
+  .mobile-nav-backdrop { transition: none !important; }
 }

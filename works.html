@@ -47,18 +47,35 @@
     </nav>
     <div class="header-actions">
       <a href="index.html#contact" class="header-cta">Let's talk</a>
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
         <span></span><span></span>
       </button>
     </div>
   </header>
 
-  <nav class="mobile-nav" id="mobile-nav">
-    <a href="about.html">About</a>
-    <a href="works.html" class="active">Works</a>
-    <a href="playground.html">Playground</a>
-    <a href="index.html#contact" class="header-cta">Let's talk</a>
-  </nav>
+  <div class="mobile-nav" id="mobile-nav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+    <div class="mobile-nav-backdrop" data-nav-close></div>
+    <div class="mobile-nav-panel">
+      <div class="mobile-nav-top">
+        <a href="index.html" class="mobile-nav-logo brand-mark" aria-label="ATOZ STUDIO, home"></a>
+        <button type="button" class="mobile-nav-close" data-nav-close aria-label="Close menu"><span></span><span></span></button>
+      </div>
+      <nav class="mobile-nav-links" aria-label="Main">
+        <a href="about.html" style="--i:0">About</a>
+        <a href="works.html" style="--i:1" aria-current="page">Works</a>
+        <a href="playground.html" style="--i:2">Playground</a>
+      </nav>
+      <div class="mobile-nav-foot">
+        <a href="#contact" class="mobile-nav-cta">Let's talk</a>
+        <div class="mobile-nav-socials">
+          <a href="#">Instagram</a>
+          <a href="#">LinkedIn</a>
+          <a href="#">Behance</a>
+          <a href="#">X</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <main>
     <!-- ================= WORKS HERO ================= -->
@@ -84,6 +101,18 @@
           <button type="button" class="filter-chip" data-filter="motion-graphics">Motion Graphics</button>
           <button type="button" class="filter-chip" data-filter="retouching">Retouching</button>
         </div>
+        <!-- Mobile: the same filters as one quiet line of text. A native
+             <select> underneath, so tapping it opens the phone's own picker
+             (options + counts are built from the chips above by scripts.js,
+             so there's one list to maintain). -->
+        <label class="works-filter-select" id="works-filter-select">
+          <span class="works-filter-label">Filter by</span>
+          <span class="works-filter-field">
+            <span class="works-filter-current" aria-hidden="true">All</span>
+            <span class="works-filter-chevron" aria-hidden="true"></span>
+            <select class="works-filter-native" aria-label="Filter projects by category"></select>
+          </span>
+        </label>
         <div class="works-view-toggle" role="group" aria-label="Choose how to browse the work">
           <button type="button" class="view-btn active" data-view="boxes">Boxes</button>
           <button type="button" class="view-btn" data-view="list">List</button>
@@ -101,17 +130,20 @@
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video="img/work/asics/asics-hover.mp4"></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Asics]</span>
+                <span class="archive-box-name" translate="no">[Asics]</span>
                 <div class="archive-box-tags"><span class="tag">UI/UX</span><span class="tag">Retouching</span><span class="tag">Layout</span></div>
               </div>
             </a>
             <a class="archive-box shape-rect" href="work-itaca.html" data-tags="branding,ui-ux">
               <div class="archive-box-media">
-                <img class="archive-box-fill" src="img/home/work/WORKS_SECTION_2.webp" alt="Ítaca project" loading="lazy" />
+                <picture>
+                  <source media="(max-width: 900px)" srcset="img/home/work/WORKS_SECTION_2_SQUARE.webp" />
+                  <img class="archive-box-fill" src="img/home/work/WORKS_SECTION_2.webp" alt="Ítaca project" loading="lazy" />
+                </picture>
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video="img/work/itaca/itaca-hover.mp4"></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Ítaca]</span>
+                <span class="archive-box-name" translate="no">[Ítaca]</span>
                 <div class="archive-box-tags"><span class="tag">Branding</span><span class="tag">UI/UX</span></div>
               </div>
             </a>
@@ -121,7 +153,7 @@
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video="img/work/fourier/fourier-hover.mp4"></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Fourier]</span>
+                <span class="archive-box-name" translate="no">[Fourier]</span>
                 <div class="archive-box-tags"><span class="tag">Branding</span><span class="tag">UI/UX</span><span class="tag">Packaging</span><span class="tag">Merch</span></div>
               </div>
             </a>
@@ -129,11 +161,14 @@
           <div class="works-boxes-row">
             <a class="archive-box shape-rect" href="work-doble.html" data-tags="branding,ui-ux,packaging,merchandising,layout,motion-graphics">
               <div class="archive-box-media">
-                <img class="archive-box-fill" src="img/home/work/WORKS_SECTION_4.webp" alt="Doble project" loading="lazy" />
+                <picture>
+                  <source media="(max-width: 900px)" srcset="img/home/work/WORKS_SECTION_4_SQUARE.webp" />
+                  <img class="archive-box-fill" src="img/home/work/WORKS_SECTION_4.webp" alt="Doble project" loading="lazy" />
+                </picture>
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video="img/work/doble/doble-hover.mp4"></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Doble]</span>
+                <span class="archive-box-name" translate="no">[Doble]</span>
                 <div class="archive-box-tags"><span class="tag">Branding</span><span class="tag">UI/UX</span><span class="tag">Packaging</span><span class="tag">Merch</span><span class="tag">Layout</span><span class="tag">Motion Graphics</span></div>
               </div>
             </a>
@@ -143,17 +178,20 @@
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video="img/work/brudy/brudy-hover.mp4"></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Brudy]</span>
+                <span class="archive-box-name" translate="no">[Brudy]</span>
                 <div class="archive-box-tags"><span class="tag">Packaging</span><span class="tag">UI/UX</span></div>
               </div>
             </a>
             <a class="archive-box shape-rect" href="work-humpier.html" data-tags="branding,ui-ux,packaging,merchandising,layout">
               <div class="archive-box-media">
-                <img class="archive-box-fill" src="img/home/work/WORKS_SECTION_6.webp" alt="Humpier project" loading="lazy" />
+                <picture>
+                  <source media="(max-width: 900px)" srcset="img/home/work/WORKS_SECTION_6_SQUARE.webp" />
+                  <img class="archive-box-fill" src="img/home/work/WORKS_SECTION_6.webp" alt="Humpier project" loading="lazy" />
+                </picture>
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video="img/work/humpier/humpier-hover.mp4"></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Humpier]</span>
+                <span class="archive-box-name" translate="no">[Humpier]</span>
                 <div class="archive-box-tags"><span class="tag">Branding</span><span class="tag">UI/UX</span><span class="tag">Packaging</span><span class="tag">Merch</span><span class="tag">Layout</span></div>
               </div>
             </a>
@@ -165,7 +203,7 @@
                 <video class="archive-box-video" muted loop playsinline preload="none" data-video=""></video>
               </div>
               <div class="archive-box-content">
-                <span class="archive-box-name">[Cala]</span>
+                <span class="archive-box-name" translate="no">[Cala]</span>
                 <div class="archive-box-tags"><span class="tag">Branding</span><span class="tag">UI/UX</span></div>
               </div>
             </a>
@@ -181,49 +219,49 @@
         <ul class="works-list-rows">
           <li class="works-row" data-tags="ui-ux,retouching,layout" data-image="img/home/work/WORKS_SECTION_1.webp" data-video="img/work/asics/asics-hover.mp4" data-href="work-asics.html">
             <div class="works-row-inner">
-              <span class="works-row-name">(asics)</span>
+              <span class="works-row-name" translate="no">(asics)</span>
               <span class="works-row-meta">UI/UX &middot; Retouching &middot; Layout</span>
               <span class="works-row-year">2025</span>
             </div>
           </li>
           <li class="works-row" data-tags="branding,ui-ux" data-image="img/home/work/WORKS_SECTION_2.webp" data-video="img/work/itaca/itaca-hover.mp4" data-href="work-itaca.html">
             <div class="works-row-inner">
-              <span class="works-row-name">(ítaca)</span>
+              <span class="works-row-name" translate="no">(ítaca)</span>
               <span class="works-row-meta">Branding &middot; UI/UX</span>
               <span class="works-row-year">2026</span>
             </div>
           </li>
           <li class="works-row" data-tags="branding,ui-ux,packaging,merchandising" data-image="img/home/work/WORKS_SECTION_3.webp" data-video="img/work/fourier/fourier-hover.mp4" data-href="work-fourier.html">
             <div class="works-row-inner">
-              <span class="works-row-name">(fourier)</span>
+              <span class="works-row-name" translate="no">(fourier)</span>
               <span class="works-row-meta">Branding &middot; UI/UX &middot; Packaging &middot; Merch</span>
               <span class="works-row-year">2025</span>
             </div>
           </li>
           <li class="works-row" data-tags="branding,ui-ux,packaging,merchandising,layout,motion-graphics" data-image="img/home/work/WORKS_SECTION_4.webp" data-video="img/work/doble/doble-hover.mp4" data-href="work-doble.html">
             <div class="works-row-inner">
-              <span class="works-row-name">(doble)</span>
+              <span class="works-row-name" translate="no">(doble)</span>
               <span class="works-row-meta">Branding &middot; UI/UX &middot; Packaging &middot; Merch &middot; Layout &middot; Motion Graphics</span>
               <span class="works-row-year">2026</span>
             </div>
           </li>
           <li class="works-row" data-tags="packaging,ui-ux" data-image="img/home/work/WORKS_SECTION_5.webp" data-video="img/work/brudy/brudy-hover.mp4" data-href="work-brudy.html">
             <div class="works-row-inner">
-              <span class="works-row-name">(brudy)</span>
+              <span class="works-row-name" translate="no">(brudy)</span>
               <span class="works-row-meta">Packaging &middot; UI/UX</span>
               <span class="works-row-year">2024</span>
             </div>
           </li>
           <li class="works-row" data-tags="branding,ui-ux,packaging,merchandising,layout" data-image="img/home/work/WORKS_SECTION_6.webp" data-video="img/work/humpier/humpier-hover.mp4" data-href="work-humpier.html">
             <div class="works-row-inner">
-              <span class="works-row-name">(humpier)</span>
+              <span class="works-row-name" translate="no">(humpier)</span>
               <span class="works-row-meta">Branding &middot; UI/UX &middot; Packaging &middot; Merch &middot; Layout</span>
               <span class="works-row-year">2024</span>
             </div>
           </li>
           <li class="works-row is-hidden-temp" data-tags="branding,ui-ux" data-image="https://placehold.co/1200x675/1c1c1c/ffffff?text=Cala" data-video="">
             <div class="works-row-inner">
-              <span class="works-row-name">(cala)</span>
+              <span class="works-row-name" translate="no">(cala)</span>
               <span class="works-row-meta">Branding &middot; UI/UX</span>
               <span class="works-row-year">2026</span>
             </div>
@@ -243,7 +281,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-intro reveal">
-          <p class="footer-desc">ATOZ STUDIO is a creative studio for brands that treat visual language as seriously as the work behind it.</p>
+          <p class="footer-desc"><span translate="no">ATOZ STUDIO</span> is a creative studio for brands that treat visual language as seriously as the work behind it.</p>
           <p class="footer-label">Contact</p>
           <a href="mailto:hello@atozstudio.com" class="footer-email">hello@atozstudio.com</a>
         </div>

@@ -49,18 +49,35 @@
     </nav>
     <div class="header-actions">
       <a href="index.html#contact" class="header-cta">Let's talk</a>
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
         <span></span><span></span>
       </button>
     </div>
   </header>
 
-  <nav class="mobile-nav" id="mobile-nav">
-    <a href="about.html">About</a>
-    <a href="works.html" class="active">Works</a>
-    <a href="playground.html">Playground</a>
-    <a href="index.html#contact" class="header-cta">Let's talk</a>
-  </nav>
+  <div class="mobile-nav" id="mobile-nav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+    <div class="mobile-nav-backdrop" data-nav-close></div>
+    <div class="mobile-nav-panel">
+      <div class="mobile-nav-top">
+        <a href="index.html" class="mobile-nav-logo brand-mark" aria-label="ATOZ STUDIO, home"></a>
+        <button type="button" class="mobile-nav-close" data-nav-close aria-label="Close menu"><span></span><span></span></button>
+      </div>
+      <nav class="mobile-nav-links" aria-label="Main">
+        <a href="about.html" style="--i:0">About</a>
+        <a href="works.html" style="--i:1" aria-current="page">Works</a>
+        <a href="playground.html" style="--i:2">Playground</a>
+      </nav>
+      <div class="mobile-nav-foot">
+        <a href="#contact" class="mobile-nav-cta">Let's talk</a>
+        <div class="mobile-nav-socials">
+          <a href="#">Instagram</a>
+          <a href="#">LinkedIn</a>
+          <a href="#">Behance</a>
+          <a href="#">X</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <main>
     <!-- ================= PROJECT TEMPLATE =================
@@ -75,8 +92,12 @@
 
     <!-- ---- Hero + meta ---- -->
     <section class="project-hero">
-      <div class="project-hero-media project-container cycle-reveal">
-        <img class="parallax-media" src="img/work/itaca/itaca-hero.webp" alt="Ítaca, slow realty: brand identity cover" />
+      <div class="project-hero-media project-container cycle-reveal project-hero-media--square">
+        <picture>
+          <!-- Phones: the project's 1:1 thumbnail instead of the wide desktop hero -->
+          <source media="(max-width: 900px)" srcset="img/home/work/WORKS_SECTION_2_SQUARE.webp" />
+          <img class="parallax-media" src="img/work/itaca/itaca-hero.webp" alt="Ítaca, slow realty: brand identity cover" />
+        </picture>
       </div>
       <div class="project-meta project-grid project-container cycle-reveal">
         <div class="project-meta-name">
@@ -245,7 +266,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-intro reveal">
-          <p class="footer-desc">ATOZ STUDIO is a creative studio for brands that treat visual language as seriously as the work behind it.</p>
+          <p class="footer-desc"><span translate="no">ATOZ STUDIO</span> is a creative studio for brands that treat visual language as seriously as the work behind it.</p>
           <p class="footer-label">Contact</p>
           <a href="mailto:hello@atozstudio.com" class="footer-email">hello@atozstudio.com</a>
         </div>
