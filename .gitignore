@@ -6,3 +6,6 @@ temp-screenshots/
 reference_img/
 v1_draft/
 *.log
+
+# macOS metadata files written on external drives
+._*
