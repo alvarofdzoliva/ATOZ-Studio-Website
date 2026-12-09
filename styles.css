@@ -2839,6 +2839,36 @@ img.tool-glyph-flat { filter: none; }
   .project-hero-media--square .parallax-media { transform: none; }
 }
 
+/* Project pages, phones: the reel and "More projects" strips become real
+   swipeable rows (native scrolling) instead of a CSS marquee that the
+   finger scrubs. Scrubbing one giant 6000px-wide animated layer made iOS
+   re-tile it mid-drag - pieces blanked out, came back seconds later, or
+   showed cut edges - and the drag released into a snap-back + skew.
+   scripts.js keeps them drifting on their own between touches. */
+@media (max-width: 900px) {
+  .project-reel,
+  .reel-viewport,
+  .more-viewport { touch-action: auto; }
+  .reel-viewport,
+  .more-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    transform: none !important;
+    will-change: auto;
+  }
+  .reel-viewport::-webkit-scrollbar,
+  .more-viewport::-webkit-scrollbar { display: none; }
+  .reel-track,
+  .more-track { animation: none; transform: none; }
+  /* A panel slightly narrower than the screen, so the next one peeks in
+     and reads as "swipe me" - at desktop sizing one panel was wider than
+     the phone itself. */
+  .reel-item { height: auto; width: 78vw; }
+}
+
 @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
   .mobile-nav-panel,
   .mobile-nav-links a,

@@ -989,6 +989,56 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------------------------------------------------------------------
+     Phones: project-page strips (media reel, "More projects") are plain
+     native horizontal scrollers (see the matching block in styles.css)
+     instead of a finger-scrubbed CSS marquee. This keeps them drifting
+     on their own: a slow scrollLeft creep that stops the moment a finger
+     lands and waits a beat after the last scroll before picking up again.
+     The content is duplicated in the DOM, so once the drift passes the
+     halfway point it quietly wraps back by exactly half - only while
+     idle, never mid-swipe, so it can't interrupt iOS momentum.
+     --------------------------------------------------------------------- */
+  const nativeDriftStrip = (viewport, pxPerSec) => {
+    let pos = viewport.scrollLeft;
+    let touching = false;
+    let lastUserScroll = 0;
+    let lastT = 0;
+    let raf = null;
+    let selfScroll = false;
+    const IDLE_MS = 2200;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    viewport.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    const release = () => { touching = false; lastUserScroll = performance.now(); };
+    viewport.addEventListener('touchend', release, { passive: true });
+    viewport.addEventListener('touchcancel', release, { passive: true });
+    viewport.addEventListener('scroll', () => {
+      if (selfScroll) { selfScroll = false; return; }
+      pos = viewport.scrollLeft;
+      lastUserScroll = performance.now();
+    }, { passive: true });
+
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const dt = lastT ? Math.min(now - lastT, 64) : 0;
+      lastT = now;
+      if (!mobileMQ.matches || reduced.matches || touching) return;
+      if (now - lastUserScroll < IDLE_MS) return;
+      const half = viewport.scrollWidth / 2;
+      if (half <= viewport.clientWidth) return;
+      pos += (pxPerSec * dt) / 1000;
+      if (pos >= half) pos -= half;
+      selfScroll = true;
+      viewport.scrollLeft = pos;
+    };
+    // Only spend frames while the strip is actually on screen.
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && raf === null) { lastT = 0; raf = requestAnimationFrame(tick); }
+      else if (!entry.isIntersecting && raf !== null) { cancelAnimationFrame(raf); raf = null; }
+    }).observe(viewport);
+  };
+
+  /* ---------------------------------------------------------------------
      Project reel: infinite auto-scrolling media marquee - same click-drag
      technique as the client-logos marquee above (scrubs the animation's
      currentTime, letting go resumes auto-scroll from wherever it's left),
@@ -998,6 +1048,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const reelSection = document.querySelector('.project-reel');
   const reelTrack = document.querySelector('.reel-track');
   if (reelSection && reelTrack) {
+    const reelViewport = reelSection.querySelector('.reel-viewport');
+    if (mobileMQ.matches && reelViewport) {
+      // Lazy images inside a sideways scroller load late on iOS - the
+      // panel shows black until well after it's swiped into view - so
+      // fetch them up front (the duplicates share the same URLs).
+      reelTrack.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      reelTrack.querySelectorAll('video[preload="none"]').forEach((v) => { v.preload = 'auto'; });
+      nativeDriftStrip(reelViewport, 22);
+    }
     const getReelAnim = () => reelTrack.getAnimations()[0];
     let reelDragging = false;
     let reelDragStartX = 0;
@@ -1006,6 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let reelPxPerMs = 0;
 
     const startReelDrag = (e) => {
+      if (mobileMQ.matches) return;
       const anim = getReelAnim();
       if (!anim) return;
       const timing = anim.effect.getTiming();
@@ -1170,7 +1230,14 @@ document.addEventListener('DOMContentLoaded', () => {
       moreViewport.style.transform = deg ? `skewX(${deg.toFixed(2)}deg)` : '';
     };
 
+    if (mobileMQ.matches) {
+      moreTrack.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      nativeDriftStrip(moreViewport, 18);
+    }
+
     moreViewport.addEventListener('pointerdown', (e) => {
+      // Phones scroll this strip natively - no scrub, skew or snap.
+      if (mobileMQ.matches) return;
       const anim = getMoreAnim();
       if (!anim) return;
       moreDidDrag = false;
@@ -1256,6 +1323,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Arrow buttons: nudge by exactly one card's worth of distance.
     const nudgeMore = (direction) => {
+      if (mobileMQ.matches) {
+        moreViewport.scrollBy({ left: moreStepPx() * direction, behavior: 'smooth' });
+        return;
+      }
       const anim = getMoreAnim();
       if (!anim) return;
       const timing = anim.effect.getTiming();
