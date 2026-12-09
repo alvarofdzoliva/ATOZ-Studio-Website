@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /media-manifest.html
+Disallow: /v1_draft/
+Disallow: /reference_img/
+Disallow: /brand_assets/
+Disallow: /node_modules/
+
+Sitemap: https://www.atozstudio.es/sitemap.xml

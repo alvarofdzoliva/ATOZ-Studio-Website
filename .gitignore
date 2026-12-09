@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+temp-screenshots/
+.claude/
+.impeccable/
+reference_img/
+v1_draft/
+*.log

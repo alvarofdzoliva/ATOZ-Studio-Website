@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ítaca, ATOZ STUDIO</title>
+  <meta name="description" content="Brand identity and UI/UX for Ítaca, a slow-living real estate brand, by ATOZ STUDIO." />
+  <link rel="canonical" href="https://www.atozstudio.es/work-itaca.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ATOZ STUDIO" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://www.atozstudio.es/work-itaca.html" />
+  <meta property="og:title" content="Ítaca, ATOZ STUDIO" />
+  <meta property="og:description" content="Brand identity and UI/UX for Ítaca, a slow-living real estate brand, by ATOZ STUDIO." />
+  <meta property="og:image" content="https://www.atozstudio.es/img/work/itaca/itaca-hero.webp" />
+  <meta property="og:image:width" content="3200" />
+  <meta property="og:image:height" content="1429" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ítaca, ATOZ STUDIO" />
+  <meta name="twitter:description" content="Brand identity and UI/UX for Ítaca, a slow-living real estate brand, by ATOZ STUDIO." />
+  <meta name="twitter:image" content="https://www.atozstudio.es/img/work/itaca/itaca-hero.webp" />
+  <link rel="icon" type="image/svg+xml" href="img/shared/favicon-a.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "Ítaca — ATOZ STUDIO",
+    "description": "Brand identity and UI/UX for Ítaca, a slow-living real estate brand, by ATOZ STUDIO.",
+    "url": "https://www.atozstudio.es/work-itaca.html",
+    "image": "https://www.atozstudio.es/img/work/itaca/itaca-hero.webp",
+    "about": "Ítaca",
+    "datePublished": "2026",
+    "creator": { "@id": "https://www.atozstudio.es/#organization" }
+  }
+  </script>
+</head>
+<body>
+  <div class="page-transition" id="page-transition" aria-hidden="true"></div>
+  <div id="scroll-sentinel" style="position:absolute;top:0;left:0;width:1px;height:1px;"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="site-header">
+    <a href="index.html" class="header-logo brand-mark" aria-label="ATOZ STUDIO, home"></a>
+    <nav class="header-nav">
+      <a href="about.html">About</a>
+      <a href="works.html" class="active">Works</a>
+      <a href="playground.html">Playground</a>
+    </nav>
+    <div class="header-actions">
+      <a href="index.html#contact" class="header-cta">Let's talk</a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="about.html">About</a>
+    <a href="works.html" class="active">Works</a>
+    <a href="playground.html">Playground</a>
+    <a href="index.html#contact" class="header-cta">Let's talk</a>
+  </nav>
+
+  <main>
+    <!-- ================= PROJECT TEMPLATE =================
+         Structural rhythm directionally ported from
+         obscurastudio.webflow.io/modular: hero image, a client/overview/
+         services/year meta row, then alternating text+image rows, a
+         full-bleed identity shot, a closing statement, and a next-project
+         teaser - rebuilt with this site's own container/gutter tokens,
+         type scale and monochrome brand. See .project-* rules in
+         styles.css; future project pages (work-fourier.html etc.) can
+         reuse this same markup and just swap images/copy. -->
+
+    <!-- ---- Hero + meta ---- -->
+    <section class="project-hero">
+      <div class="project-hero-media project-container cycle-reveal">
+        <img class="parallax-media" src="img/work/itaca/itaca-hero.webp" alt="Ítaca, slow realty: brand identity cover" />
+      </div>
+      <div class="project-meta project-grid project-container cycle-reveal">
+        <div class="project-meta-name">
+          <span class="project-cpt">Client</span>
+          <h1 class="project-name">Ítaca</h1>
+        </div>
+        <div class="project-meta-overview">
+          <span class="project-cpt">Overview</span>
+          <p class="project-overview-text">Ítaca is a slow-living real estate brand: fewer listings, more attention, homes chosen for how they feel to live in rather than how fast they sell.</p>
+        </div>
+        <div class="project-meta-services">
+          <span class="project-cpt">Services</span>
+          <div class="project-tags-list">
+            <span>Branding</span>
+            <span>UI/UX</span>
+          </div>
+        </div>
+        <div class="project-meta-year">
+          <span class="project-cpt">Year</span>
+          <span class="project-year-text">2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- Reel: infinite auto-scrolling media strip - directional nod
+         to pluralbranding.com's project reels (reference_img/
+         WORKS_PAGE_INTRO.png): a continuous run of varied-width media
+         pieces, no captions or text, same as the reference's own panels.
+         Same marquee technique as the client-logos strip on the Home page
+         (content duplicated below so translateX(-50%) loops seamlessly) -
+         it auto-scrolls on its own, slows on hover, and click-drag pans it
+         manually, resuming from wherever it's left (see scripts.js). ---- -->
+    <section class="project-reel cursor-drag-zone cycle-reveal" id="itaca-reel">
+      <div class="reel-viewport">
+        <div class="reel-track">
+          <!-- Every piece - image, video, or gif - is the same size
+               (see .reel-item in styles.css), no alternating widths. -->
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-1.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item reel-item--video">
+            <video src="img/work/itaca/itaca-reel-2.mp4" muted loop playsinline autoplay preload="none"></video>
+          </div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-3.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-4.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-5.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-6.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-7.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-8.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-9.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <div class="reel-item"><img src="img/work/itaca/itaca-reel-10.webp" alt="Ítaca brand detail" loading="lazy" /></div>
+          <!-- Decorative duplicate of the ten pieces above, hidden from
+               assistive tech, so the marquee has a second half to loop
+               into - identical pattern to the client-logos marquee. -->
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-1.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item reel-item--video" aria-hidden="true">
+            <video src="img/work/itaca/itaca-reel-2.mp4" muted loop playsinline autoplay preload="none"></video>
+          </div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-3.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-4.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-5.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-6.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-7.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-8.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-9.webp" alt="" loading="lazy" /></div>
+          <div class="reel-item" aria-hidden="true"><img src="img/work/itaca/itaca-reel-10.webp" alt="" loading="lazy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- Body ---- -->
+    <div class="project-body project-container">
+      <div class="project-row project-grid cycle-reveal">
+        <div class="project-row-text">
+          <span class="project-cpt">01 &mdash; Intro</span>
+          <p class="project-paragraph">Most real estate brands sell urgency. Ítaca does the opposite: the whole practice is built around slowing a buyer down long enough to actually notice a home, not just close on one. This identity was designed while working at Doble Studio, the agency Ítaca partnered with for its branding.</p>
+        </div>
+        <div class="project-row-media">
+          <img class="parallax-media" src="img/work/itaca/itaca-intro.webp" alt="Ítaca brand identity detail" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="project-row project-row--reverse project-grid cycle-reveal">
+        <div class="project-row-media">
+          <img class="parallax-media" src="img/work/itaca/itaca-challenge.webp" alt="Ítaca brand identity detail" loading="lazy" />
+        </div>
+        <div class="project-row-text">
+          <span class="project-cpt">02 &mdash; Challenge</span>
+          <p class="project-paragraph">Finding a home is its own kind of odyssey: a long search before the right one feels like it was worth the wait, and who better to guide that journey than Ítaca. The challenge was giving that idea a mark calm enough to carry a sense of remembering and patience, without disappearing into it &mdash; something that stays memorable precisely because it doesn't shout for attention.</p>
+        </div>
+      </div>
+
+      <div class="project-row project-row--full project-grid cycle-reveal">
+        <div class="project-row-media">
+          <video src="img/work/itaca/itaca-full-contained.mp4" muted loop playsinline autoplay preload="none"></video>
+        </div>
+      </div>
+
+      <div class="project-row project-row--duo project-grid cycle-reveal">
+        <div class="project-row-media">
+          <img src="img/work/itaca/itaca-duo-left.webp" alt="Ítaca brand identity detail" loading="lazy" />
+        </div>
+        <div class="project-row-media">
+          <img src="img/work/itaca/itaca-duo-right.webp" alt="Ítaca brand identity detail" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="project-row project-row--full project-row--bleed project-grid cycle-reveal">
+        <div class="project-row-media">
+          <img class="parallax-media" src="img/work/itaca/itaca-full-bleed.webp" alt="Ítaca brand identity, full-bleed" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="project-row project-grid cycle-reveal">
+        <div class="project-row-text">
+          <span class="project-cpt">03 &mdash; Solution</span>
+          <p class="project-paragraph">The isotype carries the idea of Ítaca wanting to take care of everything, so all that's left to feel is being at home. Built from the same soft, cut-corner geometry as the wordmark, it sits quietly without competing against the image of a house, but distinct enough to be remembered on its own. The website's UX/UI followed the same principles: numbered sections, generous white space, nothing that rushes the eye.</p>
+        </div>
+        <div class="project-row-media">
+          <video src="img/work/itaca/itaca-solution.mp4" muted loop playsinline autoplay preload="none"></video>
+        </div>
+      </div>
+
+      <div class="project-grid cycle-reveal is-hidden-temp">
+        <div class="project-statement-row">
+          <span class="project-cpt project-statement-cpt">04 &mdash; Result</span>
+          <p class="project-statement">"The kind of studio that asks better questions than you expected."<span class="project-statement-cite">Helena Brandt &middot; Ítaca</span></p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ---- More projects: directional nod to melvinwinkeler.com/
+         projects/ambiance-wellness's own "More projects" section
+         (reference_img/MORE_WORKS.png) - a heading+arrows row, then an
+         infinite carousel of square image + name/tags cards, one per
+         other case study. Like the media reel above, it auto-scrolls on
+         its own and click-drag pans it (with the same drag-cursor hint),
+         and letting go snaps to the nearest card instead of leaving it
+         wherever it was dropped - matching the reference's own release
+         behaviour, confirmed by measuring its transform jump on release.
+         Its "Back to project overview" link is deliberately left out -
+         not part of what was asked for. Uses .project-container, the same
+         gutter as the rest of this page, not a separate one-off class.
+         Cards are built from MORE_PROJECTS in scripts.js (same convention
+         as the Playground filmstrip) instead of hand-writing duplicated
+         copies of each card here. ---- -->
+    <section class="project-more">
+      <div class="project-container more-heading-row">
+        <h2 class="project-more-heading cycle-reveal">More projects</h2>
+        <div class="more-nav-row">
+          <button type="button" class="more-nav-btn" id="more-prev" aria-label="Previous project">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <button type="button" class="more-nav-btn" id="more-next" aria-label="Next project">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="more-viewport project-container cursor-drag-zone">
+        <div class="more-track" id="more-track"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-intro reveal">
+          <p class="footer-desc">ATOZ STUDIO is a creative studio for brands that treat visual language as seriously as the work behind it.</p>
+          <p class="footer-label">Contact</p>
+          <a href="mailto:hello@atozstudio.com" class="footer-email">hello@atozstudio.com</a>
+        </div>
+        <div class="footer-columns reveal">
+          <div class="footer-col">
+            <p class="footer-col-title">Socials</p>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <rect x="6.5" y="6.5" width="11" height="11" rx="3" fill="none" stroke="#1c1c1c" stroke-width="1.4" />
+                <circle cx="12" cy="12" r="2.6" fill="none" stroke="#1c1c1c" stroke-width="1.4" />
+                <circle cx="15.3" cy="8.7" r="0.8" fill="#1c1c1c" />
+              </svg>Instagram</a>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <path fill="#1c1c1c" d="M7.5 9.5h2.6V18H7.5V9.5zM8.8 8.3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM12 9.5h2.5v1.2h.03c.35-.63 1.2-1.3 2.47-1.3 2.64 0 3.13 1.66 3.13 3.82V18h-2.6v-4.3c0-1.03-.02-2.35-1.44-2.35-1.44 0-1.66 1.1-1.66 2.28V18H12V9.5z" />
+              </svg>LinkedIn</a>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <text x="12" y="15.5" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9" fill="#1c1c1c" text-anchor="middle">Be</text>
+              </svg>Behance</a>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <text x="12" y="16" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" fill="#1c1c1c" text-anchor="middle">X</text>
+              </svg>X</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col-title">Navigation</p>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="works.html">Works</a>
+            <a href="playground.html">Playground</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-wordmark-wrap reveal-wipe">
+        <div class="brand-mark footer-wordmark" role="img" aria-label="ATOZ STUDIO"></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ATOZ STUDIO. All rights reserved.</span>
+      <span>Designed and built by ATOZ STUDIO.</span>
+    </div>
+  </footer>
+
+  <!-- Custom cursor (desktop only) -->
+  <div class="custom-cursor" aria-hidden="true">
+    <svg viewBox="0 0 100 100" class="cursor-icon">
+      <circle cx="50" cy="50" r="40" stroke-width="6" stroke="white" fill="none" />
+      <path d="M35 65 L65 35 L65 60 M65 35 L40 35" stroke="white" stroke-width="6" fill="none" stroke-linejoin="round" />
+    </svg>
+    <div class="cursor-drag"><span>&lt;</span> Drag <span>&gt;</span></div>
+    <div class="cursor-project">See project</div>
+  </div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Playground, ATOZ STUDIO</title>
+  <meta name="description" content="A loose visual playground of experiments and fragments from ATOZ STUDIO." />
+  <link rel="canonical" href="https://www.atozstudio.es/playground.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ATOZ STUDIO" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://www.atozstudio.es/playground.html" />
+  <meta property="og:title" content="Playground, ATOZ STUDIO" />
+  <meta property="og:description" content="A loose visual playground of experiments and fragments from ATOZ STUDIO." />
+  <meta property="og:image" content="https://www.atozstudio.es/img/shared/og-default.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Playground, ATOZ STUDIO" />
+  <meta name="twitter:description" content="A loose visual playground of experiments and fragments from ATOZ STUDIO." />
+  <meta name="twitter:image" content="https://www.atozstudio.es/img/shared/og-default.jpg" />
+  <link rel="icon" type="image/svg+xml" href="img/shared/favicon-a.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-transition" id="page-transition" aria-hidden="true"></div>
+  <div id="scroll-sentinel" style="position:absolute;top:0;left:0;width:1px;height:1px;"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="site-header">
+    <a href="index.html" class="header-logo brand-mark" aria-label="ATOZ STUDIO, home"></a>
+    <nav class="header-nav">
+      <a href="about.html">About</a>
+      <a href="works.html">Works</a>
+      <a href="playground.html" class="active">Playground</a>
+    </nav>
+    <div class="header-actions">
+      <a href="index.html#contact" class="header-cta">Let's talk</a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="about.html">About</a>
+    <a href="works.html">Works</a>
+    <a href="playground.html" class="active">Playground</a>
+    <a href="index.html#contact" class="header-cta">Let's talk</a>
+  </nav>
+
+  <main>
+    <!-- ================= CAROUSEL ================= -->
+    <!-- Filmstrip hero, the whole first screen: every card shares one top
+         edge, the focused card unfurls to full height while its neighbours
+         stay clipped to half, so the strip reads as a row of cropped frames
+         with one full frame standing in the middle. Content is populated
+         by scripts.js from a plain data array (see PG_LOOKS) - no framework
+         needed for this. Two stacked background layers crossfade (plus a
+         slow Ken-Burns zoom) between images instead of one image swapping
+         src, which would hard-cut. Wheel/keyboard scroll is captured to
+         step through the strip instead of leaving the section until the
+         last card, so the footer only ever arrives after the last image. -->
+    <section class="pg-carousel" id="pg-carousel" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Playground looks">
+      <div class="pg-carousel-bg" aria-hidden="true">
+        <img class="pg-bg-img active" id="pg-bg-img-a" src="" alt="" />
+        <img class="pg-bg-img" id="pg-bg-img-b" src="" alt="" />
+        <div class="pg-bg-wash"></div>
+        <div class="pg-bg-grain"></div>
+      </div>
+
+      <div class="pg-headline">
+        <div class="pg-headline-text">
+          <h2 class="pg-title" id="pg-title"></h2>
+          <p class="pg-credit" id="pg-credit"></p>
+        </div>
+        <div class="pg-meta" id="pg-meta"></div>
+      </div>
+
+      <div class="pg-strip" id="pg-strip">
+        <div class="pg-strip-track" id="pg-track"></div>
+      </div>
+
+      <button type="button" class="pg-nav-btn pg-nav-prev" id="pg-prev" aria-label="Previous look">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button type="button" class="pg-nav-btn pg-nav-next" id="pg-next" aria-label="Next look">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+
+      <p class="pg-tagline">A loose space for fragments, drafts and visuals that don't need a case study.</p>
+
+      <div class="pg-rail">
+        <div class="pg-rail-count">
+          <span id="pg-count-current">01</span>
+          <span id="pg-count-total">01</span>
+        </div>
+        <div class="pg-rail-track"><div class="pg-rail-fill" id="pg-rail-fill"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-intro reveal">
+          <p class="footer-desc">ATOZ STUDIO is a creative studio for brands that treat visual language as seriously as the work behind it.</p>
+          <p class="footer-label">Contact</p>
+          <a href="mailto:hello@atozstudio.com" class="footer-email">hello@atozstudio.com</a>
+        </div>
+        <div class="footer-columns reveal">
+          <div class="footer-col">
+            <p class="footer-col-title">Socials</p>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <rect x="6.5" y="6.5" width="11" height="11" rx="3" fill="none" stroke="#1c1c1c" stroke-width="1.4" />
+                <circle cx="12" cy="12" r="2.6" fill="none" stroke="#1c1c1c" stroke-width="1.4" />
+                <circle cx="15.3" cy="8.7" r="0.8" fill="#1c1c1c" />
+              </svg>Instagram</a>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <path fill="#1c1c1c" d="M7.5 9.5h2.6V18H7.5V9.5zM8.8 8.3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM12 9.5h2.5v1.2h.03c.35-.63 1.2-1.3 2.47-1.3 2.64 0 3.13 1.66 3.13 3.82V18h-2.6v-4.3c0-1.03-.02-2.35-1.44-2.35-1.44 0-1.66 1.1-1.66 2.28V18H12V9.5z" />
+              </svg>LinkedIn</a>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <text x="12" y="15.5" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9" fill="#1c1c1c" text-anchor="middle">Be</text>
+              </svg>Behance</a>
+            <a href="#">
+              <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" />
+                <text x="12" y="16" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" fill="#1c1c1c" text-anchor="middle">X</text>
+              </svg>X</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col-title">Navigation</p>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="works.html">Works</a>
+            <a href="playground.html">Playground</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-wordmark-wrap reveal-wipe">
+        <div class="brand-mark footer-wordmark" role="img" aria-label="ATOZ STUDIO"></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ATOZ STUDIO. All rights reserved.</span>
+      <span>Designed and built by ATOZ STUDIO.</span>
+    </div>
+  </footer>
+
+  <!-- Custom cursor (desktop only) -->
+  <div class="custom-cursor" aria-hidden="true">
+    <svg viewBox="0 0 100 100" class="cursor-icon">
+      <circle cx="50" cy="50" r="40" stroke-width="6" stroke="white" fill="none" />
+      <path d="M35 65 L65 35 L65 60 M65 35 L40 35" stroke="white" stroke-width="6" fill="none" stroke-linejoin="round" />
+    </svg>
+    <div class="cursor-drag"><span>&lt;</span> Drag <span>&gt;</span></div>
+  </div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>

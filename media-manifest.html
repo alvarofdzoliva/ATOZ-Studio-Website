@@ -1,0 +1,436 @@
+<title>ATOZ Media Manifest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --surface-2: #f0efec;
+    --text: #1c1c1c;
+    --text-muted: #6c6c68;
+    --text-faint: #9b9b96;
+    --border: #e2e1dc;
+    --border-strong: #1c1c1c;
+    --accent: #2f5d62;
+    --accent-soft: #e4edee;
+    --tag-video-bg: #efe6d8;
+    --tag-video-text: #6b4f2a;
+    --tag-still-bg: #eef0ee;
+    --tag-still-text: #4a5550;
+    --shadow: 0 1px 2px rgba(28,28,28,0.04), 0 8px 24px rgba(28,28,28,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131312;
+      --surface: #1b1b19;
+      --surface-2: #212120;
+      --text: #f3f2ee;
+      --text-muted: #a6a49d;
+      --text-faint: #726f68;
+      --border: #2d2c29;
+      --border-strong: #f3f2ee;
+      --accent: #7fb4ba;
+      --accent-soft: #223234;
+      --tag-video-bg: #362c1c;
+      --tag-video-text: #dcb87c;
+      --tag-still-bg: #24302c;
+      --tag-still-text: #a9c2ba;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #131312;
+    --surface: #1b1b19;
+    --surface-2: #212120;
+    --text: #f3f2ee;
+    --text-muted: #a6a49d;
+    --text-faint: #726f68;
+    --border: #2d2c29;
+    --border-strong: #f3f2ee;
+    --accent: #7fb4ba;
+    --accent-soft: #223234;
+    --tag-video-bg: #362c1c;
+    --tag-video-text: #dcb87c;
+    --tag-still-bg: #24302c;
+    --tag-still-text: #a9c2ba;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-inline: 20px;
+    padding-block: clamp(28px, 5vw, 64px) 80px;
+  }
+
+  code, .mono, .num { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Header ---- */
+  header.top { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 62ch;
+    margin: 0 0 28px;
+  }
+
+  /* ---- Legend / rules strip ---- */
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .rule-cell { background: var(--surface); padding: 14px 16px; }
+  .rule-cell .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 4px; }
+  .rule-cell .v { font-size: 13.5px; color: var(--text); font-weight: 500; }
+
+  /* ---- Quick nav ---- */
+  nav.jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 44px;
+  }
+  nav.jump a {
+    font-size: 12.5px;
+    font-family: "JetBrains Mono", monospace;
+    color: var(--text-muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+  }
+  nav.jump a:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
+
+  /* ---- Section ---- */
+  section.page-block { margin-bottom: 52px; scroll-margin-top: 24px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 6px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--border-strong);
+  }
+  .section-num { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--text-faint); }
+  .section-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .section-note { font-size: 13.5px; color: var(--text-muted); margin: 10px 0 18px; line-height: 1.55; max-width: 70ch; }
+  .section-note.reused { padding: 10px 14px; background: var(--surface-2); border-radius: 8px; }
+  .section-note.flag { padding: 10px 14px; background: var(--tag-video-bg); color: var(--tag-video-text); border-radius: 8px; }
+
+  /* ---- Typical project highlight wrapper ---- */
+  .highlight {
+    border: 1.5px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 22px clamp(16px, 3vw, 28px) 26px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .highlight .section-head { border-bottom-color: var(--border); }
+
+  /* ---- Table ---- */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    font-weight: 600;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 13px 14px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  td.slot { font-weight: 600; }
+  td.slot .sub { display: block; font-weight: 400; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+  td.dims { white-space: nowrap; }
+  td.weight { white-space: nowrap; }
+
+  .tag {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .tag.video { background: var(--tag-video-bg); color: var(--tag-video-text); }
+  .tag.still { background: var(--tag-still-bg); color: var(--tag-still-text); }
+
+  input[type="checkbox"].done {
+    width: 17px; height: 17px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ---- Already-produced list ---- */
+  .produced-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .produced-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .produced-item .mark { color: var(--accent); font-weight: 700; flex: none; }
+  .produced-item b { display: block; font-weight: 600; }
+  .produced-item span.desc { color: var(--text-muted); font-size: 12px; }
+
+  /* ---- Totals ---- */
+  .totals {
+    margin-top: 56px;
+    border-radius: 14px;
+    background: var(--text);
+    color: var(--bg);
+    padding: clamp(20px, 4vw, 32px);
+  }
+  :root[data-theme="dark"] .totals, @media (prefers-color-scheme: dark) { }
+  .totals h2 { font-size: 20px; margin: 0 0 18px; letter-spacing: -0.01em; }
+  .totals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+  }
+  .totals-cell .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; margin-bottom: 6px; }
+  .totals-cell .v { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 600; }
+  .totals-formula { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(128,128,128,0.3); font-size: 13px; opacity: 0.75; font-family: "JetBrains Mono", monospace; }
+
+  footer.fine { margin-top: 40px; font-size: 12px; color: var(--text-faint); line-height: 1.6; }
+
+  @media (max-width: 640px) {
+    .section-head h2 { font-size: 19px; }
+    table { min-width: 560px; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">ATOZ STUDIO — Production reference</p>
+    <h1>Media manifest</h1>
+    <p class="lede">Every image and video slot on the live site, with the exact size to shoot or export at and a file-weight ceiling to hit. Sizes are read directly off the CSS, not estimated — deliver at 2× the rendered box for retina screens.</p>
+
+    <div class="rules">
+      <div class="rule-cell"><div class="k">Still format</div><div class="v">WebP, q75–82</div></div>
+      <div class="rule-cell"><div class="k">Video format</div><div class="v">MP4 (H.264), no audio</div></div>
+      <div class="rule-cell"><div class="k">Retina rule</div><div class="v">Deliver at 2× shown size</div></div>
+      <div class="rule-cell"><div class="k">Loop length</div><div class="v">3–15s, muted</div></div>
+    </div>
+  </header>
+
+  <nav class="jump">
+    <a href="#home">01 — Home</a>
+    <a href="#about">02 — About</a>
+    <a href="#works">03 — Works</a>
+    <a href="#playground">04 — Playground</a>
+    <a href="#project">05 — Typical project</a>
+    <a href="#produced">Already produced</a>
+    <a href="#totals">Totals</a>
+  </nav>
+
+  <!-- 01 HOME -->
+  <section class="page-block" id="home">
+    <div class="section-head"><span class="section-num">01</span><h2>Home</h2></div>
+    <p class="section-note">Only one real gap: the testimonial strip currently borrows placeholder avatars from a stock-avatar service. Everything else the homepage shows (project covers, hero-trail photography, client logos, services graphics) is either already produced or reused from the typical-project set below.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th style="width:28px"></th><th>Slot</th><th>Type</th><th>Rendered box</th><th>Deliver at</th><th>Aspect</th><th>Max weight</th></tr></thead>
+        <tbody id="home-rows"></tbody>
+      </table>
+    </div>
+
+    <p class="section-note reused">Reused, not new: project cover thumbnails (see Typical Project → Roster thumbnail), 10 hero mouse-trail photos, 14 client logos, 4 Home services images — all already in <code>img/home/</code>.</p>
+  </section>
+
+  <!-- 02 ABOUT -->
+  <section class="page-block" id="about">
+    <div class="section-head"><span class="section-num">02</span><h2>About</h2></div>
+    <p class="section-note">The full-screen hero video and the four service-category images are still placeholders and are the biggest open gap on the site.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th style="width:28px"></th><th>Slot</th><th>Type</th><th>Rendered box</th><th>Deliver at</th><th>Aspect</th><th>Max weight</th></tr></thead>
+        <tbody id="about-rows"></tbody>
+      </table>
+    </div>
+
+    <p class="section-note reused">Reused, not new: 12 tool icons (Figma, Webflow, Claude, etc.) — real brand marks already in <code>img/shared/tool-icons/</code>.</p>
+  </section>
+
+  <!-- 03 WORKS -->
+  <section class="page-block" id="works">
+    <div class="section-head"><span class="section-num">03</span><h2>Works</h2></div>
+    <p class="section-note reused">No unique media of its own — every slot on this page (grid covers, hover-preview clips, list-view previews) is one of the per-project assets in <a href="#project" style="color:inherit;">Typical Project</a> below, reused across grid and list view.</p>
+  </section>
+
+  <!-- 04 PLAYGROUND -->
+  <section class="page-block" id="playground">
+    <div class="section-head"><span class="section-num">04</span><h2>Playground</h2></div>
+    <p class="section-note flag">Currently fills its carousel entirely with existing project and services photography — no dedicated Playground media exists yet. Its own tagline ("fragments, drafts and visuals that don't need a case study") implies it eventually wants genuinely unique content, but no slots are defined for that yet, so nothing to size here until that's scoped.</p>
+  </section>
+
+  <!-- 05 TYPICAL PROJECT -->
+  <section class="page-block highlight" id="project">
+    <div class="section-head"><span class="section-num">05</span><h2>Typical project page</h2></div>
+    <p class="section-note">The reusable template every case study is built from (Ítaca today; Fourier, Doble, Brudy, etc. next). <strong>Every new project needs its own complete set of these 20 assets</strong> — nothing here is shared between projects except where noted.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th style="width:28px"></th><th>Slot</th><th>Type</th><th>Rendered box</th><th>Deliver at</th><th>Aspect</th><th>Max weight</th></tr></thead>
+        <tbody id="project-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ALREADY PRODUCED -->
+  <section class="page-block" id="produced">
+    <div class="section-head"><span class="section-num">—</span><h2>Already produced, site-wide</h2></div>
+    <p class="section-note">Exists once, reused indefinitely — not part of any per-project or per-page count above.</p>
+    <div class="produced-grid" id="produced-grid"></div>
+  </section>
+
+  <!-- TOTALS -->
+  <section id="totals" class="totals">
+    <h2>Weight budget</h2>
+    <div class="totals-grid">
+      <div class="totals-cell"><div class="k">Home (new)</div><div class="v">~0.1 MB</div></div>
+      <div class="totals-cell"><div class="k">About (new)</div><div class="v">3.5–5.5 MB</div></div>
+      <div class="totals-cell"><div class="k">Per project</div><div class="v">6–10 MB</div></div>
+      <div class="totals-cell"><div class="k">Assets / project</div><div class="v">20</div></div>
+    </div>
+    <div class="totals-formula" id="formula-text">Whole-site total ≈ 0.1 + 4.5 + (N projects × 8) MB — for 5 projects, ≈ 44.6 MB</div>
+  </section>
+
+  <footer class="fine">Sizes are read from the site's live CSS clamps at their maximum rendered value, not guessed. Weight ceilings assume WebP stills at quality 75–82 and muted H.264 MP4 video. Check items off as you produce them — ticks are saved locally in this browser only.</footer>
+
+</div>
+
+<script>
+(function () {
+  var STILL = '<span class="tag still">Still</span>';
+  var VIDEO = '<span class="tag video">Video</span>';
+
+  var homeData = [
+    { id: 'home-avatars', slot: 'Testimonial headshots ×6', sub: 'Ines Calder, Marco Duarte, Priya Shah, Tomas Reyes, Helena Brandt, Owen Frost', type: STILL, box: '44 × 44px', deliver: '88 × 88px', aspect: '1:1', weight: '15 KB each' }
+  ];
+
+  var aboutData = [
+    { id: 'about-hero-video', slot: 'Hero background video', sub: 'Full-screen looping clip behind the About intro', type: VIDEO, box: '100vw × 100vh', deliver: '2560 × 1440px, 8–15s loop, muted', aspect: '16:9', weight: '3–5 MB' },
+    { id: 'about-svc-1', slot: 'Service image — Brand Identity', sub: '01 of 4 in "Our Services"', type: STILL, box: '366 × 421px', deliver: '800 × 920px', aspect: '~2:2.3', weight: '120 KB' },
+    { id: 'about-svc-2', slot: 'Service image — UI/UX Design', sub: '02 of 4', type: STILL, box: '366 × 421px', deliver: '800 × 920px', aspect: '~2:2.3', weight: '120 KB' },
+    { id: 'about-svc-3', slot: 'Service image — Web Development', sub: '03 of 4', type: STILL, box: '366 × 421px', deliver: '800 × 920px', aspect: '~2:2.3', weight: '120 KB' },
+    { id: 'about-svc-4', slot: 'Service image — AI Agents', sub: '04 of 4', type: STILL, box: '366 × 421px', deliver: '800 × 920px', aspect: '~2:2.3', weight: '120 KB' }
+  ];
+
+  var projectData = [
+    { id: 'p-hero', slot: 'Hero cover', sub: 'Top of the project page', type: STILL, box: '1748 × 780px', deliver: '2800 × 1250px', aspect: '~2.24:1', weight: '350 KB' },
+    { id: 'p-roster', slot: 'Roster thumbnail', sub: 'Reused on Home, Works grid + list, Playground, More Projects', type: STILL, box: 'up to 100vw (Home)', deliver: '2880 × 1620px', aspect: '16:9', weight: '350 KB' },
+    { id: 'p-works-hover', slot: 'Works hover clip', sub: 'Plays on hover over this project\'s Works grid card', type: VIDEO, box: 'box varies 25–62.5% of container', deliver: '1600 × 900px, 3–6s loop, muted', aspect: '16:9', weight: '1.5–2 MB' },
+    { id: 'p-reel-1', slot: 'Reel piece 1', sub: 'Media reel, still 1 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-2', slot: 'Reel piece 2', sub: 'still 2 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-3', slot: 'Reel piece 3', sub: 'still 3 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-v1', slot: 'Reel piece 4', sub: 'video 1 of 2', type: VIDEO, box: '570 × 760px', deliver: '1200 × 1600px, 3–6s loop, muted', aspect: '3:4', weight: '1.5–2.5 MB' },
+    { id: 'p-reel-4', slot: 'Reel piece 5', sub: 'still 4 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-5', slot: 'Reel piece 6', sub: 'still 5 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-6', slot: 'Reel piece 7', sub: 'still 6 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-v2', slot: 'Reel piece 8', sub: 'video 2 of 2', type: VIDEO, box: '570 × 760px', deliver: '1200 × 1600px, 3–6s loop, muted', aspect: '3:4', weight: '1.5–2.5 MB' },
+    { id: 'p-reel-7', slot: 'Reel piece 9', sub: 'still 7 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-reel-8', slot: 'Reel piece 10', sub: 'still 8 of 8', type: STILL, box: '570 × 760px', deliver: '1200 × 1600px', aspect: '3:4', weight: '150 KB' },
+    { id: 'p-row-01', slot: '01 — Intro image', sub: 'Body row, text + image', type: STILL, box: '1010 × 680px', deliver: '2020 × 1360px', aspect: '~3:2', weight: '150 KB' },
+    { id: 'p-row-02', slot: '02 — Challenge image', sub: 'Body row, reversed', type: STILL, box: '1010 × 680px', deliver: '2020 × 1360px', aspect: '~3:2', weight: '150 KB' },
+    { id: 'p-full-1', slot: 'Full-bleed image (contained)', sub: 'Breather row within the page margin', type: STILL, box: '1748 × 780px', deliver: '2800 × 1250px', aspect: '~2.24:1', weight: '300 KB' },
+    { id: 'p-duo-l', slot: 'Duo pair — left', sub: 'Sits higher of the staggered pair', type: STILL, box: '~862 × 850px', deliver: '1200 × 1500px', aspect: '4:5', weight: '180 KB' },
+    { id: 'p-duo-r', slot: 'Duo pair — right', sub: 'Sits lower of the staggered pair', type: STILL, box: '~862 × 850px', deliver: '1200 × 1500px', aspect: '4:5', weight: '180 KB' },
+    { id: 'p-full-2', slot: 'Full-bleed image (edge-to-edge)', sub: 'Breaks past the page margin to the viewport edge', type: STILL, box: 'up to full viewport', deliver: '2880 × 1300px', aspect: '~2.2:1', weight: '420 KB' },
+    { id: 'p-row-03', slot: '03 — Solution image', sub: 'Body row', type: STILL, box: '1010 × 680px', deliver: '2020 × 1360px', aspect: '~3:2', weight: '150 KB' }
+  ];
+
+  var producedData = [
+    { name: 'Logo + favicon', desc: 'atoz-logo.svg, masked brand mark' },
+    { name: 'Client logos ×14', desc: 'SVG, img/home/client_logos/' },
+    { name: 'Tool icons ×12', desc: 'Real brand marks, img/shared/tool-icons/' },
+    { name: 'Hero-trail photos ×10', desc: 'Home mouse trail + Playground filler' },
+    { name: 'Home services images ×4', desc: 'SERVICES_SECTION_1–4.webp' }
+  ];
+
+  function rowHTML(r) {
+    var checked = '';
+    try { checked = localStorage.getItem('atoz-media-' + r.id) === '1' ? 'checked' : ''; } catch (e) {}
+    return '<tr>' +
+      '<td><input type="checkbox" class="done" data-id="' + r.id + '" ' + checked + ' /></td>' +
+      '<td class="slot">' + r.slot + (r.sub ? '<span class="sub">' + r.sub + '</span>' : '') + '</td>' +
+      '<td>' + r.type + '</td>' +
+      '<td class="dims mono">' + r.box + '</td>' +
+      '<td class="dims mono">' + r.deliver + '</td>' +
+      '<td class="mono">' + r.aspect + '</td>' +
+      '<td class="weight mono">' + r.weight + '</td>' +
+      '</tr>';
+  }
+
+  document.getElementById('home-rows').innerHTML = homeData.map(rowHTML).join('');
+  document.getElementById('about-rows').innerHTML = aboutData.map(rowHTML).join('');
+  document.getElementById('project-rows').innerHTML = projectData.map(rowHTML).join('');
+
+  document.getElementById('produced-grid').innerHTML = producedData.map(function (p) {
+    return '<div class="produced-item"><span class="mark">✓</span><div><b>' + p.name + '</b><span class="desc">' + p.desc + '</span></div></div>';
+  }).join('');
+
+  document.querySelectorAll('input.done').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      try { localStorage.setItem('atoz-media-' + cb.dataset.id, cb.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
+</script>
