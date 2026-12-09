@@ -147,9 +147,20 @@ document.addEventListener('DOMContentLoaded', () => {
      --------------------------------------------------------------------- */
   const header = document.querySelector('.site-header');
   const scrollSentinel = document.querySelector('#scroll-sentinel');
+  // The bar is its own layer under the header (see .site-header-bar in
+  // styles.css) so the header's blend mode never has to change.
+  const headerBar = header ? document.createElement('div') : null;
+  if (headerBar) {
+    headerBar.className = 'site-header-bar';
+    headerBar.setAttribute('aria-hidden', 'true');
+    header.before(headerBar);
+  }
   if (header && scrollSentinel) {
     const headerObserver = new IntersectionObserver(
-      ([entry]) => header.classList.toggle('scrolled', !entry.isIntersecting),
+      ([entry]) => {
+        header.classList.toggle('scrolled', !entry.isIntersecting);
+        headerBar.classList.toggle('is-visible', !entry.isIntersecting);
+      },
       { threshold: 0 }
     );
     headerObserver.observe(scrollSentinel);

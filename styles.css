@@ -148,20 +148,33 @@ h1, h2, h3, p { margin: 0; }
   justify-content: space-between;
   background: transparent;
   border-bottom: 1px solid transparent;
-  transition: background-color 0.5s var(--ease-out), backdrop-filter 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
 }
-/* While the header is see-through (no bar yet), it works as a negative
-   of whatever is behind it: the white logo, links, pill and menu button
-   are blended with "difference", so over a dark area they read white and
-   over a bright one they flip dark - photos and video included. Once the
-   page scrolls and the header gets its own dark bar, it's normal again. */
-.site-header:not(.scrolled) { mix-blend-mode: difference; }
-.site-header.scrolled {
+/* The header is always a negative of whatever is behind it: its white
+   logo, links, pill and menu button are blended with "difference", so
+   over dark areas they read white and over bright ones (photos, the
+   About showreel's light frames) they flip dark.
+   The blend mode never changes. The dark blurred bar that appears once
+   the page scrolls is a separate fixed layer underneath (.site-header-bar,
+   added by scripts.js) that only fades its opacity. Switching the
+   header's own blend mode or background mid-scroll made iOS Safari
+   rebuild the fixed header's layer and draw it out of place. */
+.site-header { mix-blend-mode: difference; }
+.site-header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--header-h, 70px);
+  z-index: 99;
+  pointer-events: none;
   background: rgba(28, 28, 28, 0.88);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom-color: var(--white-08);
+  border-bottom: 1px solid var(--white-08);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
 }
+.site-header-bar.is-visible { opacity: 1; }
 .header-logo {
   color: var(--white);
   width: 96px;
