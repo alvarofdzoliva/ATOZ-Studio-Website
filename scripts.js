@@ -991,31 +991,70 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------------------------------------------------------------------
      Phones: project-page strips (media reel, "More projects") are plain
      native horizontal scrollers (see the matching block in styles.css)
-     instead of a finger-scrubbed CSS marquee. This keeps them drifting
-     on their own: a slow scrollLeft creep that stops the moment a finger
-     lands and waits a beat after the last scroll before picking up again.
-     The content is duplicated in the DOM, so once the drift passes the
-     halfway point it quietly wraps back by exactly half - only while
-     idle, never mid-swipe, so it can't interrupt iOS momentum.
+     instead of a finger-scrubbed CSS marquee, with no ends: the track
+     holds three identical sets and starts on the middle one. Whenever
+     the strip comes to rest outside that middle set, it's shifted by
+     exactly one set width - an invisible jump, since the sets match - so
+     there is always a full set of runway in both directions and a swipe
+     never hits a wall. The shift only happens once a swipe (and its iOS
+     momentum) has settled, never mid-gesture.
+     Between touches the strip drifts on its own; after a swipe the drift
+     eases back in over ~0.8s instead of restarting abruptly.
      --------------------------------------------------------------------- */
-  const nativeDriftStrip = (viewport, pxPerSec) => {
-    let pos = viewport.scrollLeft;
+  const nativeDriftStrip = (viewport, track, pxPerSec) => {
+    // The markup already has two sets (A + A'); add a third.
+    const kids = Array.from(track.children);
+    const setCount = kids.length / 2;
+    kids.slice(0, setCount).forEach((el) => {
+      const clone = el.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
+      track.appendChild(clone);
+    });
+    track.querySelectorAll('video').forEach((v) => { v.muted = true; v.play?.().catch(() => {}); });
+
+    const setWidth = () => viewport.scrollWidth / 3;
+    let pos = 0;
+    let expected = -1;
     let touching = false;
-    let lastUserScroll = 0;
+    let lastUserScroll = -Infinity;
     let lastT = 0;
     let raf = null;
-    let selfScroll = false;
-    const IDLE_MS = 2200;
+    let settleTimer = null;
+    const IDLE_MS = 1200;
+    const RAMP_MS = 800;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    viewport.addEventListener('touchstart', () => { touching = true; }, { passive: true });
-    const release = () => { touching = false; lastUserScroll = performance.now(); };
+    const setScroll = (x) => { expected = Math.round(x); viewport.scrollLeft = x; pos = x; };
+    // Keep the resting position inside the middle set.
+    const recenter = () => {
+      const w = setWidth();
+      if (!w) return;
+      let x = viewport.scrollLeft;
+      if (x < w) x += w;
+      else if (x >= 2 * w) x -= w;
+      else return;
+      setScroll(x);
+    };
+    // Start on the middle set (after layout so widths are real).
+    requestAnimationFrame(() => setScroll(setWidth()));
+    onWidthResize(() => { const w = setWidth(); setScroll(w + (((pos % w) + w) % w)); });
+
+    const settle = () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => { if (!touching) recenter(); }, 140);
+    };
+    viewport.addEventListener('touchstart', () => { touching = true; clearTimeout(settleTimer); }, { passive: true });
+    const release = () => { touching = false; lastUserScroll = performance.now(); settle(); };
     viewport.addEventListener('touchend', release, { passive: true });
     viewport.addEventListener('touchcancel', release, { passive: true });
     viewport.addEventListener('scroll', () => {
-      if (selfScroll) { selfScroll = false; return; }
-      pos = viewport.scrollLeft;
+      const x = viewport.scrollLeft;
+      if (Math.abs(x - expected) <= 1) return; // our own write
+      expected = -1;
+      pos = x;
       lastUserScroll = performance.now();
+      if (!touching) settle();
     }, { passive: true });
 
     const tick = (now) => {
@@ -1023,13 +1062,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const dt = lastT ? Math.min(now - lastT, 64) : 0;
       lastT = now;
       if (!mobileMQ.matches || reduced.matches || touching) return;
-      if (now - lastUserScroll < IDLE_MS) return;
-      const half = viewport.scrollWidth / 2;
-      if (half <= viewport.clientWidth) return;
-      pos += (pxPerSec * dt) / 1000;
-      if (pos >= half) pos -= half;
-      selfScroll = true;
-      viewport.scrollLeft = pos;
+      const idle = now - lastUserScroll - IDLE_MS;
+      if (idle < 0) return;
+      const w = setWidth();
+      if (!w) return;
+      const ramp = Math.min(1, idle / RAMP_MS);
+      const eased = ramp * ramp * (3 - 2 * ramp);
+      let x = pos + (pxPerSec * eased * dt) / 1000;
+      if (x >= 2 * w) x -= w;
+      setScroll(x);
     };
     // Only spend frames while the strip is actually on screen.
     new IntersectionObserver(([entry]) => {
@@ -1055,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // fetch them up front (the duplicates share the same URLs).
       reelTrack.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
       reelTrack.querySelectorAll('video[preload="none"]').forEach((v) => { v.preload = 'auto'; });
-      nativeDriftStrip(reelViewport, 22);
+      nativeDriftStrip(reelViewport, reelTrack, 22);
     }
     const getReelAnim = () => reelTrack.getAnimations()[0];
     let reelDragging = false;
@@ -1232,7 +1273,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (mobileMQ.matches) {
       moreTrack.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
-      nativeDriftStrip(moreViewport, 18);
+      nativeDriftStrip(moreViewport, moreTrack, 18);
     }
 
     moreViewport.addEventListener('pointerdown', (e) => {
