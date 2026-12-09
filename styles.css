@@ -150,6 +150,12 @@ h1, h2, h3, p { margin: 0; }
   border-bottom: 1px solid transparent;
   transition: background-color 0.5s var(--ease-out), backdrop-filter 0.5s var(--ease-out), border-color 0.5s var(--ease-out);
 }
+/* While the header is see-through (no bar yet), it works as a negative
+   of whatever is behind it: the white logo, links, pill and menu button
+   are blended with "difference", so over a dark area they read white and
+   over a bright one they flip dark - photos and video included. Once the
+   page scrolls and the header gets its own dark bar, it's normal again. */
+.site-header:not(.scrolled) { mix-blend-mode: difference; }
 .site-header.scrolled {
   background: rgba(28, 28, 28, 0.88);
   backdrop-filter: blur(18px) saturate(160%);
@@ -253,20 +259,6 @@ h1, h2, h3, p { margin: 0; }
 .nav-toggle:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 
 .mobile-nav { display: none; }
-
-/* Header over a light frame of the About showreel (toggled from
-   scripts.js by sampling the frame behind it): same layout, dark ink. */
-.site-header--on-light .header-logo { color: var(--black); }
-.site-header--on-light .header-nav a { color: var(--black-70); }
-.site-header--on-light .header-nav a:hover,
-.site-header--on-light .header-nav a.active { color: var(--black); }
-.site-header--on-light .header-nav a::after { background: var(--black); }
-.site-header--on-light .header-cta { background: var(--black); color: var(--white); }
-.site-header--on-light .header-cta:hover { background: var(--black-70); }
-.site-header--on-light .header-cta:focus-visible,
-.site-header--on-light .nav-toggle:focus-visible { outline-color: var(--black); }
-.site-header--on-light .nav-toggle { background: var(--black-08); box-shadow: inset 0 0 0 1px var(--black-15); }
-.site-header--on-light .nav-toggle span { background: var(--black); }
 
 /* ==========================================================================
    Custom cursor (ported from v1)
