@@ -1179,7 +1179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Years match this project's own real-world timeline (see
     // works-row-year in works.html) rather than invented dates.
     const MORE_PROJECTS = [
-      { name: 'Asics', year: '2025', image: 'img/home/work/WORKS_SECTION_1_SQUARE.webp', href: 'work-asics.html' },
+      { name: 'Asics', year: '2025', image: 'img/home/work/asics-thumb-square.webp', href: 'work-asics.html' },
       { name: 'Ítaca', year: '2026', image: 'img/home/work/WORKS_SECTION_2_SQUARE.webp', href: 'work-itaca.html' },
       { name: 'Fourier', year: '2025', image: 'img/home/work/WORKS_SECTION_3_SQUARE.webp', href: 'work-fourier.html' },
       { name: 'Doble', year: '2026', image: 'img/home/work/WORKS_SECTION_4_SQUARE.webp', href: 'work-doble.html' },
