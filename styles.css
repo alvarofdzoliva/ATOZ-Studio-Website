@@ -1515,7 +1515,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--black);
   outline: none;
 }
-.pg-carousel-bg { position: absolute; inset: 0; }
+.pg-carousel-bg { position: absolute; inset: 0; z-index: 0; } /* own stacking context: its layers stay under the headline/strip */
 /* Two stacked layers take turns wiping into view via clip-path (a
    left-to-right curtain reveal) instead of a flat opacity crossfade, each
    with its own slow Ken-Burns zoom-out restarted per activation from
@@ -1533,20 +1533,21 @@ h1, h2, h3, p { margin: 0; }
   height: 100%;
   object-fit: cover;
   pointer-events: none;
-  will-change: clip-path, transform, filter;
-  filter: grayscale(0.9) brightness(0.62) contrast(1.1) blur(6px);
-  transition: filter 0.6s var(--ease-out);
+  will-change: clip-path, transform;
+  /* The grey + dim look is baked into the files (img/playground/bg/) -
+     a live filter on this full-screen, zooming layer was re-rendered on
+     every frame of the wipe and made each change feel sluggish. */
   clip-path: inset(0 100% 0 0);
 }
 .pg-bg-img.active { z-index: 1; }
-/* Hovering the section brings the backdrop into focus - a soft reveal
-   rather than a static blur, since a permanently blurred background over
-   a full 100vh section reads as unfinished rather than intentional. */
-.pg-carousel:hover .pg-bg-img { filter: grayscale(0.9) brightness(0.62) contrast(1.1) blur(0); }
-.pg-bg-wash { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.8) 100%); }
+/* The wash and grain sit above both image layers (the active one has
+   z-index: 1), otherwise the incoming image covered them and light
+   images showed at full strength behind the header and headline. */
+.pg-bg-wash { position: absolute; inset: 0; z-index: 2; background: linear-gradient(to bottom, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.8) 100%); }
 .pg-bg-grain {
   position: absolute;
   inset: 0;
+  z-index: 2;
   opacity: 0.18;
   mix-blend-mode: overlay;
   pointer-events: none;
@@ -1609,7 +1610,7 @@ h1, h2, h3, p { margin: 0; }
   gap: var(--pg-gap);
   height: 100%;
   will-change: transform;
-  transition: transform 0.6s var(--ease-out);
+  transition: transform 0.45s var(--ease-out);
 }
 .pg-strip-track.dragging { transition: none; cursor: grabbing; }
 .pg-card {
@@ -1627,7 +1628,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 0;
   cursor: pointer;
   clip-path: inset(0 0 50% 0);
-  transition: clip-path 0.5s var(--ease-out);
+  transition: clip-path 0.4s var(--ease-out);
 }
 .pg-card.active { clip-path: inset(0 0 0 0); }
 .pg-card img {

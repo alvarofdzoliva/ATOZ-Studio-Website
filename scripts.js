@@ -1637,27 +1637,28 @@ document.addEventListener('DOMContentLoaded', () => {
      --------------------------------------------------------------------- */
   const pgCarousel = document.querySelector('#pg-carousel');
   if (pgCarousel) {
+    // image: 2400px background with the grey + dim look baked in (no live
+    // CSS filter on a full-screen, zooming layer - that was the jank);
+    // thumb: light 720px-tall version for the small strip cards.
     const PG_LOOKS = [
-      { title: 'Court\nLight', image: 'img/home/work/WORKS_SECTION_1.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Sport', '2026'] },
-      { title: 'Slow\nRealty', image: 'img/home/work/WORKS_SECTION_2.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Interior', '2025'] },
-      { title: 'Ride\nApparel', image: 'img/home/work/WORKS_SECTION_3.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Apparel', '2026'] },
-      { title: 'Pack\nTexture', image: 'img/home/work/WORKS_SECTION_4.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Packaging', '2025'] },
-      { title: 'Ink\nWater', image: 'img/home/work/WORKS_SECTION_5.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Skincare', '2024'] },
-      { title: 'Type\nSpecimen', image: 'img/home/services/SERVICES_SECTION_1.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Type', '2025'] },
-      { title: 'Grid\nSystem', image: 'img/home/services/SERVICES_SECTION_2.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Systems', '2025'] },
-      { title: 'Code\nLayer', image: 'img/home/services/SERVICES_SECTION_3.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Code', '2026'] },
-      { title: 'Signal\nAgent', image: 'img/home/services/SERVICES_SECTION_4.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Agents', '2026'] },
-      { title: 'Trail\nSketch', image: 'img/home/hero-trail/HERO_SECTION_1.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Sketch', '2024'] },
-      { title: 'Fine\nPortrait', image: 'img/home/hero-trail/HERO_SECTION_2.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Portrait', '2024'] },
-      { title: 'Soft\nFocus', image: 'img/home/hero-trail/HERO_SECTION_3.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Focus', '2025'] },
-      { title: 'Grain\nStudy', image: 'img/home/hero-trail/HERO_SECTION_4.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Grain', '2025'] },
-      { title: 'Silver\nLight', image: 'img/home/hero-trail/HERO_SECTION_5.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Light', '2023'] },
-      { title: 'Paper\nTexture', image: 'img/home/hero-trail/HERO_SECTION_6.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Paper', '2023'] },
-      { title: 'Quiet\nFrame', image: 'img/home/hero-trail/HERO_SECTION_7.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Frame', '2024'] },
-      { title: 'Night\nContact', image: 'img/home/hero-trail/HERO_SECTION_8.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Contact', '2026'] },
-      { title: 'Analog\nPass', image: 'img/home/hero-trail/HERO_SECTION_9.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Analog', '2025'] },
-      { title: 'Last\nLight', image: 'img/home/hero-trail/HERO_SECTION_10.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Film', '2026'] },
-      { title: 'Court\nSide', image: 'img/home/work/ferra-optimized.webp', credit: 'By ATOZ Studio.', meta: ['Study', 'Sport', '2025'] },
+      { title: 'Red\nCard', image: 'img/playground/bg/rubaiyat-red.webp', thumb: 'img/playground/rubaiyat-red-card.webp', credit: 'By ATOZ Studio.', meta: ['Print', 'Hospitality'] },
+      { title: 'Slow\nRealty', image: 'img/playground/bg/slow-realty.webp', thumb: 'img/playground/slow-realty-card.webp', credit: 'By ATOZ Studio.', meta: ['Identity', 'Real estate'] },
+      { title: 'Gift\nBoxes', image: 'img/playground/bg/gift-boxes.webp', thumb: 'img/playground/gift-boxes-card.webp', credit: 'By ATOZ Studio.', meta: ['Packaging', 'Seasonal'] },
+      { title: 'Letter\nHead', image: 'img/playground/bg/itaca-letterhead.webp', thumb: 'img/playground/itaca-letterhead-card.webp', credit: 'By ATOZ Studio.', meta: ['Stationery', 'Real estate'] },
+      { title: 'Wine\nPour', image: 'img/playground/bg/wine-pour.webp', thumb: 'img/playground/wine-pour-card.webp', credit: 'By ATOZ Studio.', meta: ['Illustration', 'Wine'] },
+      { title: 'Box\nPattern', image: 'img/playground/bg/box-pattern.webp', thumb: 'img/playground/box-pattern-card.webp', credit: 'By ATOZ Studio.', meta: ['Packaging', 'Skincare'] },
+      { title: 'Sardine\nLabel', image: 'img/playground/bg/sardine-label.webp', thumb: 'img/playground/sardine-label-card.webp', credit: 'By ATOZ Studio.', meta: ['Label', 'Wine'] },
+      { title: 'App\nWall', image: 'img/playground/bg/app-wall.webp', thumb: 'img/playground/app-wall-card.webp', credit: 'By ATOZ Studio.', meta: ['Product', 'Cycling'] },
+      { title: 'Crab\nPoster', image: 'img/playground/bg/crab-poster.webp', thumb: 'img/playground/crab-poster-card.webp', credit: 'By ATOZ Studio.', meta: ['Poster', 'Hospitality'] },
+      { title: 'Night\nScreen', image: 'img/playground/bg/night-screen.webp', thumb: 'img/playground/night-screen-card.webp', credit: 'By ATOZ Studio.', meta: ['Web', 'Apparel'] },
+      { title: 'Phone\nGrid', image: 'img/playground/bg/phone-grid.webp', thumb: 'img/playground/phone-grid-card.webp', credit: 'By ATOZ Studio.', meta: ['App', 'Skincare'] },
+      { title: 'Ticket\nStub', image: 'img/playground/bg/ticket-stub.webp', thumb: 'img/playground/ticket-stub-card.webp', credit: 'By ATOZ Studio.', meta: ['Print', 'Restaurant'] },
+      { title: 'Type\nSpecimen', image: 'img/playground/bg/type-specimen.webp', thumb: 'img/playground/type-specimen-card.webp', credit: 'By ATOZ Studio.', meta: ['Type', 'Cycling'] },
+      { title: 'Wall\nPoster', image: 'img/playground/bg/wall-poster.webp', thumb: 'img/playground/wall-poster-card.webp', credit: 'By ATOZ Studio.', meta: ['Poster', 'Interior'] },
+      { title: 'Shelf\nLaptop', image: 'img/playground/bg/shelf-laptop.webp', thumb: 'img/playground/shelf-laptop-card.webp', credit: 'By ATOZ Studio.', meta: ['Web', 'Agency'] },
+      { title: 'Paper\nSpread', image: 'img/playground/bg/paper-spread.webp', thumb: 'img/playground/paper-spread-card.webp', credit: 'By ATOZ Studio.', meta: ['Editorial', 'Interior'] },
+      { title: 'Hand\nHeld', image: 'img/playground/bg/hand-held.webp', thumb: 'img/playground/hand-held-card.webp', credit: 'By ATOZ Studio.', meta: ['Packaging', 'Skincare'] },
+      { title: 'Window\nDecal', image: 'img/playground/bg/window-decal.webp', thumb: 'img/playground/window-decal-card.webp', credit: 'By ATOZ Studio.', meta: ['Signage', 'Agency'] },
     ];
 
     const strip = pgCarousel.querySelector('#pg-strip');
@@ -1682,10 +1683,32 @@ document.addEventListener('DOMContentLoaded', () => {
     // from scratch on every call since a layer gets reused every other
     // slide. clip-path is compositor-only (no layout/paint cost), so this
     // is as cheap as the crossfade it replaces.
-    const WIPE_MS = 900;
+    const WIPE_MS = 650;
     const ZOOM_MS = 7000;
     const easeInOut = getComputedStyle(document.documentElement).getPropertyValue('--ease-in-out') || 'ease';
+    // Backgrounds are fetched + decoded ahead of time (current look and its
+    // neighbours), and the wipe only starts once the incoming image is
+    // decoded - starting it on a still-downloading 2400px file made the
+    // browser decode mid-animation, which is what stuttered. A short
+    // timeout keeps a slow connection from ever stalling the change.
+    const bgCache = new Map();
+    const preloadBg = (src) => {
+      if (!src) return Promise.resolve();
+      if (!bgCache.has(src)) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        bgCache.set(src, (img.decode ? img.decode() : Promise.resolve()).catch(() => {}));
+      }
+      return bgCache.get(src);
+    };
+    let bgToken = 0;
     const setBackground = (src) => {
+      const token = ++bgToken;
+      const ready = Promise.race([preloadBg(src), new Promise((r) => setTimeout(r, 450))]);
+      ready.then(() => { if (token === bgToken) runWipe(src); });
+    };
+    const runWipe = (src) => {
       const incoming = bgLayers[1 - activeBg];
       const outgoing = bgLayers[activeBg];
       incoming.src = src;
@@ -1718,7 +1741,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.type = 'button';
       card.className = 'pg-card';
       card.setAttribute('aria-label', item.title.replace('\n', ' '));
-      card.innerHTML = `<img src="${item.image}" alt="" loading="lazy" /><span class="pg-card-dim"></span>`;
+      card.innerHTML = `<img src="${item.thumb || item.image}" alt="" loading="lazy" /><span class="pg-card-dim"></span>`;
       card.addEventListener('click', () => goTo(i));
       track.appendChild(card);
     });
@@ -1746,6 +1769,8 @@ document.addEventListener('DOMContentLoaded', () => {
       cards.forEach((card, i) => card.classList.toggle('active', i === index));
       center();
       setBackground(item.image);
+      preloadBg(PG_LOOKS[index + 1]?.image);
+      preloadBg(PG_LOOKS[index - 1]?.image);
 
       swapText(titleEl, item.title.split('\n').map((l) => `<span>${l}</span>`).join('<br />'));
       swapText(creditEl, item.credit || '');
@@ -1877,7 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (Math.abs(wheelAcc) < 60) return;
         goTo(index + Math.sign(wheelAcc));
         wheelAcc = 0;
-        wheelUntil = e.timeStamp + 420;
+        wheelUntil = e.timeStamp + 280;
       },
       { passive: false }
     );
