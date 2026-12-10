@@ -1653,7 +1653,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { title: 'Night\nScreen', image: 'img/playground/bg/night-screen.webp', thumb: 'img/playground/night-screen-card.webp', credit: 'By ATOZ Studio.', meta: ['Web', 'Apparel'] },
       { title: 'Phone\nGrid', image: 'img/playground/bg/phone-grid.webp', thumb: 'img/playground/phone-grid-card.webp', credit: 'By ATOZ Studio.', meta: ['App', 'Skincare'] },
       { title: 'Ticket\nStub', image: 'img/playground/bg/ticket-stub.webp', thumb: 'img/playground/ticket-stub-card.webp', credit: 'By ATOZ Studio.', meta: ['Print', 'Restaurant'] },
-      { title: 'Type\nSpecimen', image: 'img/playground/bg/type-specimen.webp', thumb: 'img/playground/type-specimen-card.webp', credit: 'By ATOZ Studio.', meta: ['Type', 'Cycling'] },
+      { title: 'Green\nTiles', image: 'img/playground/bg/green-tiles.webp', thumb: 'img/playground/green-tiles-card.webp', credit: 'By ATOZ Studio.', meta: ['Web', 'Agency'] },
       { title: 'Wall\nPoster', image: 'img/playground/bg/wall-poster.webp', thumb: 'img/playground/wall-poster-card.webp', credit: 'By ATOZ Studio.', meta: ['Poster', 'Interior'] },
       { title: 'Shelf\nLaptop', image: 'img/playground/bg/shelf-laptop.webp', thumb: 'img/playground/shelf-laptop-card.webp', credit: 'By ATOZ Studio.', meta: ['Web', 'Agency'] },
       { title: 'Paper\nSpread', image: 'img/playground/bg/paper-spread.webp', thumb: 'img/playground/paper-spread-card.webp', credit: 'By ATOZ Studio.', meta: ['Editorial', 'Interior'] },
@@ -1683,7 +1683,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // from scratch on every call since a layer gets reused every other
     // slide. clip-path is compositor-only (no layout/paint cost), so this
     // is as cheap as the crossfade it replaces.
-    const WIPE_MS = 650;
+    const WIPE_MS = 900;
     const ZOOM_MS = 7000;
     const easeInOut = getComputedStyle(document.documentElement).getPropertyValue('--ease-in-out') || 'ease';
     // Backgrounds are fetched + decoded ahead of time (current look and its
@@ -1902,7 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (Math.abs(wheelAcc) < 60) return;
         goTo(index + Math.sign(wheelAcc));
         wheelAcc = 0;
-        wheelUntil = e.timeStamp + 280;
+        wheelUntil = e.timeStamp + 420;
       },
       { passive: false }
     );
