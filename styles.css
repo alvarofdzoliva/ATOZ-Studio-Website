@@ -1838,6 +1838,38 @@ h1, h2, h3, p { margin: 0; }
 }
 .trajectory-role { font-size: 15px; line-height: 1.6; color: var(--white-70); margin-bottom: 14px; }
 .trajectory-location { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--white-45); }
+.trajectory-cv { margin-top: clamp(22px, 2.6vw, 32px); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.trajectory-cv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.trajectory-cv-btn {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  border: 1px solid var(--white-45);
+  padding: 9px 18px;
+  border-radius: 100px;
+  transition: transform 0.2s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.trajectory-cv-btn.is-primary { background: var(--white); color: var(--black); border-color: var(--white); }
+.trajectory-cv-btn:hover { border-color: var(--white); background: var(--white-08); }
+.trajectory-cv-btn.is-primary:hover { background: var(--white-70); border-color: transparent; }
+.trajectory-cv-btn:active { transform: scale(0.96); }
+.trajectory-cv-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.trajectory-cv-lang { display: flex; gap: 2px; font-size: 12px; }
+.trajectory-cv-lang button {
+  background: none; border: 0; cursor: pointer;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--white-45);
+  padding: 4px 6px;
+  transition: color 0.2s ease, transform 0.2s var(--ease-out);
+}
+.trajectory-cv-lang button:first-child { padding-left: 0; }
+.trajectory-cv-lang button + button::before { content: "/"; color: var(--white-15); margin-right: 8px; }
+.trajectory-cv-lang button[aria-pressed="true"] { color: var(--white); }
+.trajectory-cv-lang button:hover { color: var(--white-85); }
+.trajectory-cv-lang button:active { transform: scale(0.94); }
+.trajectory-cv-lang button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 .trajectory-index { display: block; font-size: 13px; color: var(--white-45); margin-bottom: 14px; }
 .trajectory-label {
   font-size: clamp(18px, 1.8vw, 22px);

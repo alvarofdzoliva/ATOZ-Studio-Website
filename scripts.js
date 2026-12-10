@@ -2129,3 +2129,21 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.skill-field').forEach(scatterItems);
   });
 });
+
+/* CV language switch (about page): swaps See/Download links between the
+   English and Spanish long-version PDFs. */
+(function () {
+  const box = document.querySelector('[data-cv]');
+  if (!box) return;
+  const view = box.querySelector('[data-cv-view]');
+  const dl = box.querySelector('[data-cv-download]');
+  const btns = box.querySelectorAll('[data-cv-lang]');
+  const set = (lang) => {
+    const href = 'cv/Alvaro-Fernandez-Oliva_CV_' + lang.toUpperCase() + '.pdf';
+    view.href = href;
+    dl.href = href;
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cvLang === lang)));
+  };
+  btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.cvLang)));
+  if ((document.documentElement.lang || '').toLowerCase().startsWith('es')) set('es');
+})();
